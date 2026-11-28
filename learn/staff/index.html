@@ -175,7 +175,12 @@ tr:last-child td{border-bottom:0}
         <button type="button" class="btn sm" id="copyMsg">📋 انسخ الرسالة للطالب</button>
       </div>
     </form>
-    <div class="st-tools"><label>دوّر<input class="input" id="codeQ" type="search" placeholder="الكود، اسم الطالب أو البائع"></label><span class="muted small" id="codeCount"></span></div>
+    <div class="st-tools">
+      <label>اعرض<select class="input" id="codeShow">
+        <option value="all">كل الأكواد</option><option value="wait">الطلبات اللي بعدها يم المندوب</option>
+        <option value="unused">ما تفعّلت بعد</option><option value="used">تفعّلت</option><option value="free">المجانية</option></select></label>
+      <label>دوّر<input class="input" id="codeQ" type="search" placeholder="الكود، اسم الطالب أو البائع"></label><span class="muted small" id="codeCount"></span></div>
+    <div class="st-note" id="codeNote" hidden></div>
     <div class="tbl-wrap"><table><thead><tr><th>الكود</th><th>لمنو</th><th>البائع</th><th>الدفع</th><th>واصل الحساب؟</th><th>استخدمه</th><th>التاريخ</th></tr></thead><tbody id="codeBody"></tbody></table></div>
     <div class="pager" id="codePager" hidden></div>
   </section>
@@ -390,7 +395,8 @@ tr:last-child td{border-bottom:0}
     const wn = m && $('stFilter').value === 'wait';
     $('stNote').hidden = !wn;
     if (wn) $('stNote').innerHTML = `<span class="pend">${r.total ? 'الطالب ينحسب واصل تلقائياً أول ما يفعّل كوده. هذول انت شلت عنهم الصح بيدك.' : 'ماكو طالب مفعّل بانتظار الكاش: كل اللي يفعّل كوده ينحسب واصل.'}</span>`
-      + (m.codes_waiting_n ? `<div class="muted">وأكو ${m.codes_waiting_n} كود مباع ما تفعّل بعد وفلوسه يم المندوب (<span class="num">${iqd(m.codes_waiting)}</span>). تنحسب واصلة أول ما يفعّلوها، وتلكاهم بخانة أكواد التفعيل.</div>` : '');
+      + (m.codes_waiting_n ? `<div class="muted">وأكو ${m.codes_waiting_n} كود مباع ما تفعّل بعد وفلوسه يم المندوب (<span class="num">${iqd(m.codes_waiting)}</span>). تنحسب واصلة أول ما يفعّلوها، <a href="#" id="toCourier">اعرض الطلبات اللي يم المندوب</a>.</div>` : '');
+    const tc = $('toCourier'); if (tc) tc.onclick = e => { e.preventDefault(); $('codeShow').value = 'wait'; codePg.reset(); openTab('codes'); };
     $('money').hidden = !m;
     if (m) $('money').innerHTML = `<div><div class="muted small">الفلوس اللي وصلت</div><b class="num">${iqd(m.total)}</b></div>
       ${m.pending_n || m.codes_waiting_n ? `<button type="button" class="btn sm ghost pend" id="showWait">بعدها يم المندوب: <span class="num">${iqd(m.pending + m.codes_waiting)}</span> (${m.pending_n + m.codes_waiting_n})</button>` : ''}
@@ -405,7 +411,9 @@ tr:last-child td{border-bottom:0}
         <input class="input pay-sl" value="${esc(s.seller || '')}" placeholder="البائع">
         <label class="small"><input type="checkbox" class="pay-f" ${s.free ? 'checked' : ''}> مجاني</label>
         <button class="btn sm pay-s" data-id="${s.id}">احفظ</button></div></details></td>`;
-    const sw = $('showWait'); if (sw) sw.onclick = () => { $('stFilter').value = 'wait'; stPg.reset(); loadSt(); $('stFilter').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    const sw = $('showWait'); if (sw) sw.onclick = () => {
+      if (m.codes_waiting_n && !m.pending_n) { $('codeShow').value = 'wait'; codePg.reset(); openTab('codes'); return; }   // they're orders, not students yet
+      $('stFilter').value = 'wait'; stPg.reset(); loadSt(); $('stFilter').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
     $('stBody').innerHTML = list.map(s => {
       const flag = s.missing === 0 ? '🟢' : s.missing <= 2 ? '🟡' : '🔴';
       const text = `هلا ${s.name} 👋\nعندك ${s.missing} واجبات ناقصة بكورس مصطفى صلاح. ادخل على ${SITE} وسلّمهن 🎙️`;
@@ -592,17 +600,37 @@ tr:last-child td{border-bottom:0}
   };
   const codePg = pg();
   $('codeQ').oninput = later(() => { codePg.reset(); loadCodes(); });
+  $('codeShow').onchange = () => { codePg.reset(); loadCodes(); };
+  // the student's number is written in the code's name ("زينب · 0770 …"): use it for WhatsApp
+  const phoneIn = t => { const d = String(t || '').replace(/[^\d]/g, ' ').split(/\s+/).join(''); const m = d.match(/07[3-9]\d{8}/) || d.match(/9647[3-9]\d{8}/);
+    return m ? (m[0].startsWith('0') ? '964' + m[0].slice(1) : m[0]) : null; };
   async function loadCodes() {
-    let r; try { r = await call('/api/staff/codes?' + qs({ cursor: codePg.cur, q: $('codeQ').value.trim() || undefined }), { token }); } catch (x) { return out(x); }
+    const show = $('codeShow').value;
+    let r; try { r = await call('/api/staff/codes?' + qs({ cursor: codePg.cur, q: $('codeQ').value.trim() || undefined, show }), { token }); } catch (x) { return out(x); }
     $('codeCount').textContent = r.total + ' كود';
+    const wt = r.waiting || { n: 0, total: 0 };
+    $('codeNote').hidden = show !== 'wait';
+    $('codeNote').innerHTML = wt.n ? `<span class="pend">${wt.n} طلب بعده يم المندوب: <span class="num">${iqd(wt.total)}</span></span>
+      <div class="muted small">إذا الطالب فعّل كوده ينحسب واصل وينشال من هنا تلقائياً. وإذا رفض الطلب، اضغط "رفض الطلب" حتى ينلغي الكود وما ينحسب.</div>`
+      : '<span class="muted">ماكو طلبات يم المندوب.</span>';
     pager('codePager', codePg, r, loadCodes);
     $('sellerList').innerHTML = (r.sellers || []).map(n => `<option value="${esc(n)}">`).join('');
     $('codeBody').innerHTML = r.codes.map(c => `<tr><td class="en" style="text-align:right"><b>${esc(c.code)}</b></td><td>${esc(c.label || '')}</td>
       <td class="small">${c.seller ? esc(c.seller) : '<span class="muted">ما مكتوب</span>'}</td>
       <td class="small">${c.free ? '<span class="pill">مجاني</span>' : c.amount ? `<span class="num">${iqd(c.amount)}</span>` : '<span class="muted">ما مكتوب</span>'}</td>
       <td>${c.free ? '<span class="muted">—</span>' : `<label class="rcv"><input type="checkbox" class="rcv-c" data-code="${esc(c.code)}" ${c.received ? 'checked' : ''} ${r.admin ? '' : 'disabled'}> ${c.received ? 'واصل' : '<span class="pend">ما واصل</span>'}</label>`}</td>
-      <td>${c.used_by ? '✅ ' + esc(c.used_by) : '<span class="muted">بعده</span>'}</td><td class="small">${when(c.created_at)}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">ماكو أكواد.</td></tr>';
+      <td>${c.used_by ? '✅ ' + esc(c.used_by) : '<span class="muted">بعده</span>'}</td><td class="small">${when(c.created_at)}
+        ${!c.used_by && !c.free && !c.received ? `<div class="row" style="margin-top:6px">
+          ${phoneIn(c.label) ? `<a class="btn sm y" target="_blank" rel="noopener" href="https://wa.me/${phoneIn(c.label)}?text=${encodeURIComponent('هلا 👋 بخصوص طلب كورس مصطفى صلاح: وصلك المندوب؟')}">واتساب</a>` : ''}
+          ${r.admin ? `<button type="button" class="btn sm ghost cxl" data-code="${esc(c.code)}" data-label="${esc(c.label || c.code)}">رفض الطلب</button>` : ''}</div>` : ''}</td></tr>`).join('')
+      || `<tr><td colspan="7" class="muted">${show === 'wait' ? 'ماكو طلبات يم المندوب.' : 'ماكو أكواد.'}</td></tr>`;
     $('codeBody').querySelectorAll('.rcv-c').forEach(c => c.onchange = () => setReceived(c, loadCodes));
+    $('codeBody').querySelectorAll('.cxl').forEach(b => b.onclick = async () => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟ الكود ينلغي. اضغط مرة ثانية'; b.classList.add('rec'); return; }
+      b.disabled = true;
+      try { await call('/api/staff/code-cancel', { method: 'POST', json: { code: b.dataset.code }, token }); toast('انلغى طلب ' + b.dataset.label); loadCodes(); }
+      catch (x) { b.disabled = false; out(x); }
+    });
   }
 
   // ---------- library ----------
