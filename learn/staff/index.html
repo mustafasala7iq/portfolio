@@ -91,6 +91,7 @@ tr:last-child td{border-bottom:0}
     <button role="tab" data-t="codes">أكواد التفعيل</button>
     <button role="tab" data-t="lib">الفيديوهات</button>
     <button role="tab" data-t="pay" id="tabPay" hidden>المدفوعات<span class="n" id="nPay" hidden>0</span></button>
+    <button role="tab" data-t="gu" id="tabGu" hidden>الضمان<span class="n" id="nGu" hidden>0</span></button>
   </nav>
 
   <section id="t-hw">
@@ -175,9 +176,20 @@ tr:last-child td{border-bottom:0}
         <button type="button" class="btn sm" id="copyMsg">📋 انسخ الرسالة للطالب</button>
       </div>
     </form>
-    <div class="st-tools"><label>دوّر<input class="input" id="codeQ" type="search" placeholder="الكود، اسم الطالب أو البائع"></label><span class="muted small" id="codeCount"></span></div>
+    <div class="st-tools">
+      <label>اعرض<select class="input" id="codeShow">
+        <option value="all">كل الأكواد</option><option value="wait">الطلبات اللي بعدها يم المندوب</option>
+        <option value="unused">ما تفعّلت بعد</option><option value="used">تفعّلت</option><option value="free">المجانية</option></select></label>
+      <label>دوّر<input class="input" id="codeQ" type="search" placeholder="الكود، اسم الطالب أو البائع"></label><span class="muted small" id="codeCount"></span></div>
+    <div class="st-note" id="codeNote" hidden></div>
     <div class="tbl-wrap"><table><thead><tr><th>الكود</th><th>لمنو</th><th>البائع</th><th>الدفع</th><th>واصل الحساب؟</th><th>استخدمه</th><th>التاريخ</th></tr></thead><tbody id="codeBody"></tbody></table></div>
     <div class="pager" id="codePager" hidden></div>
+  </section>
+
+  <section id="t-gu" hidden class="stack">
+    <div class="hd"><h2 style="font-size:1.15rem">ضمان استرجاع المبلغ</h2><span class="muted small" id="guRule"></span></div>
+    <div class="card pad" id="guSum"></div>
+    <div class="tbl-wrap"><table><thead><tr><th>الطالب</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead><tbody id="guBody"></tbody></table></div>
   </section>
 
   <section id="t-pay" hidden class="stack">
@@ -231,23 +243,22 @@ tr:last-child td{border-bottom:0}
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => openTab(b.dataset.t));
   function openTab(t) {
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
-    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay'].forEach(x => { $('t-' + x).hidden = x !== t; });
+    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay', 'gu'].forEach(x => { $('t-' + x).hidden = x !== t; });
     if (t !== 'hw') $('bulkFab').hidden = true;
-    ({ hw: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay })[t]();
+    ({ hw: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay, gu: loadGu })[t]();
   }
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
     hwStatus = b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadHw();
   });
 
   // ---------- homework ----------
-  let hwPage = 1, hwWas = null;
+  const hwPg = pg(); let hwWas = null;
   async function loadHw() {
-    if (hwWas !== hwStatus) { hwPage = 1; hwWas = hwStatus; }
-    const q = (hwStatus === 'trial' ? 'status=all&trial=1' : 'status=' + hwStatus) + '&page=' + hwPage;
+    if (hwWas !== hwStatus) { hwPg.reset(); hwWas = hwStatus; }
+    const q = (hwStatus === 'trial' ? 'status=all&trial=1' : 'status=' + hwStatus) + (hwPg.cur ? '&cursor=' + encodeURIComponent(hwPg.cur) : '');
     let r; try { r = await call('/api/staff/submissions?' + q, { token }); } catch (x) { return out(x); }
-    hwPage = r.page;
     if (hwStatus === 'pending') $('nHw').textContent = r.total;
-    pager('hwPager', r, n => { hwPage = n; loadHw(); });
+    pager('hwPager', hwPg, r, loadHw);
     const box = $('hwList'); box.innerHTML = '';
     $('bulk').hidden = hwStatus !== 'pending' || !r.submissions.length;
     $('bulkAll').checked = false; bulkPaint();
@@ -329,14 +340,19 @@ tr:last-child td{border-bottom:0}
   }
   // ---------- paging: every list comes from the server a page at a time (sorted, filtered and searched there) ----------
   const qs = o => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== null)).toString();
-  function pager(id, r, go) {
-    const el = $(id);
-    if (!r || !r.pages || r.pages <= 1) { el.hidden = true; el.innerHTML = ''; return; }
+  // a list's place: the cursors of the pages seen so far (page 1 has none), so "Previous" can go back
+  function pg() { return { stack: [null], i: 0, reset() { this.stack = [null]; this.i = 0; }, get cur() { return this.stack[this.i] || undefined; } }; }
+  function pager(id, st, r, go) {
+    const el = $(id), pages = Math.max(1, Math.ceil((r.total || 0) / (r.per || 20)));
+    if (pages <= 1 && !st.i) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
-    el.innerHTML = `<button type="button" class="btn sm ghost" data-pg="${r.page - 1}" ${r.page <= 1 ? 'disabled' : ''}>→ السابق</button>
-      <span class="muted small">صفحة ${r.page} من ${r.pages}</span>
-      <button type="button" class="btn sm ghost" data-pg="${r.page + 1}" ${r.page >= r.pages ? 'disabled' : ''}>التالي ←</button>`;
-    el.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { go(+b.dataset.pg); el.closest('section').scrollIntoView({ block: 'start' }); });
+    el.innerHTML = `<button type="button" class="btn sm ghost" data-dir="-1" ${st.i ? '' : 'disabled'}>→ السابق</button>
+      <span class="muted small">صفحة ${st.i + 1} من ${pages}</span>
+      <button type="button" class="btn sm ghost" data-dir="1" ${r.next_cursor ? '' : 'disabled'}>التالي ←</button>`;
+    el.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => {
+      if (+b.dataset.dir > 0) { st.stack[st.i + 1] = r.next_cursor; st.stack.length = st.i + 2; st.i++; } else if (st.i) st.i--;
+      go(); el.closest('section').scrollIntoView({ block: 'start' });
+    });
   }
   const later = (fn, ms = 300) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
   // CSV exports ask for everything that matches the current filters (?all=1), not just the page on screen
@@ -346,11 +362,11 @@ tr:last-child td{border-bottom:0}
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
 
-  let stData = null, stPage = 1;
+  let stData = null; const stPg = pg();
   try { $('stSort').value = localStorage.getItem('stSort') || 'new'; } catch (e) {}
-  $('stSort').onchange = () => { try { localStorage.setItem('stSort', $('stSort').value); } catch (e) {} stPage = 1; loadSt(); };
-  $('stFilter').onchange = () => { stPage = 1; loadSt(); };
-  $('stQ').oninput = later(() => { stPage = 1; loadSt(); });
+  $('stSort').onchange = () => { try { localStorage.setItem('stSort', $('stSort').value); } catch (e) {} stPg.reset(); loadSt(); };
+  $('stFilter').onchange = () => { stPg.reset(); loadSt(); };
+  $('stQ').oninput = later(() => { stPg.reset(); loadSt(); });
   // admin: download every row as a .sql file (the server makes one consistent snapshot)
   document.querySelectorAll('#backupRow [data-fmt]').forEach(b => b.onclick = async () => {
     const was = b.textContent; b.disabled = true; b.textContent = 'جاري التحضير…';
@@ -366,15 +382,15 @@ tr:last-child td{border-bottom:0}
     finally { b.disabled = false; b.textContent = was; }
   });
   async function loadSt() {
-    const p = qs({ sort: $('stSort').value, filter: $('stFilter').value, q: $('stQ').value.trim() || undefined, page: stPage });
+    const p = qs({ sort: $('stSort').value, filter: $('stFilter').value, q: $('stQ').value.trim() || undefined, cursor: stPg.cur });
     let r; try { r = await call('/api/staff/students?' + p, { token }); } catch (x) { return out(x); }
     if (!r.money && (['wait', 'got', 'free', 'noamt'].includes($('stFilter').value) || $('stSort').value === 'paid')) {
       $('stFilter').value = ['wait', 'got', 'free', 'noamt'].includes($('stFilter').value) ? 'all' : $('stFilter').value;
       if ($('stSort').value === 'paid') $('stSort').value = 'new';
-      return loadSt();                                         // those are the admin's only
+      stPg.reset(); return loadSt();                           // those are the admin's only
     }
-    stData = r; stPage = r.page; renderSt();
-    pager('stPager', r, n => { stPage = n; loadSt(); });
+    stData = r; renderSt();
+    pager('stPager', stPg, r, loadSt);
   }
   function renderSt() {
     const r = stData; if (!r) return;
@@ -386,7 +402,8 @@ tr:last-child td{border-bottom:0}
     const wn = m && $('stFilter').value === 'wait';
     $('stNote').hidden = !wn;
     if (wn) $('stNote').innerHTML = `<span class="pend">${r.total ? 'الطالب ينحسب واصل تلقائياً أول ما يفعّل كوده. هذول انت شلت عنهم الصح بيدك.' : 'ماكو طالب مفعّل بانتظار الكاش: كل اللي يفعّل كوده ينحسب واصل.'}</span>`
-      + (m.codes_waiting_n ? `<div class="muted">وأكو ${m.codes_waiting_n} كود مباع ما تفعّل بعد وفلوسه يم المندوب (<span class="num">${iqd(m.codes_waiting)}</span>). تنحسب واصلة أول ما يفعّلوها، وتلكاهم بخانة أكواد التفعيل.</div>` : '');
+      + (m.codes_waiting_n ? `<div class="muted">وأكو ${m.codes_waiting_n} كود مباع ما تفعّل بعد وفلوسه يم المندوب (<span class="num">${iqd(m.codes_waiting)}</span>). تنحسب واصلة أول ما يفعّلوها، <a href="#" id="toCourier">اعرض الطلبات اللي يم المندوب</a>.</div>` : '');
+    const tc = $('toCourier'); if (tc) tc.onclick = e => { e.preventDefault(); $('codeShow').value = 'wait'; codePg.reset(); openTab('codes'); };
     $('money').hidden = !m;
     if (m) $('money').innerHTML = `<div><div class="muted small">الفلوس اللي وصلت</div><b class="num">${iqd(m.total)}</b></div>
       ${m.pending_n || m.codes_waiting_n ? `<button type="button" class="btn sm ghost pend" id="showWait">بعدها يم المندوب: <span class="num">${iqd(m.pending + m.codes_waiting)}</span> (${m.pending_n + m.codes_waiting_n})</button>` : ''}
@@ -401,7 +418,9 @@ tr:last-child td{border-bottom:0}
         <input class="input pay-sl" value="${esc(s.seller || '')}" placeholder="البائع">
         <label class="small"><input type="checkbox" class="pay-f" ${s.free ? 'checked' : ''}> مجاني</label>
         <button class="btn sm pay-s" data-id="${s.id}">احفظ</button></div></details></td>`;
-    const sw = $('showWait'); if (sw) sw.onclick = () => { $('stFilter').value = 'wait'; stPage = 1; loadSt(); $('stFilter').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    const sw = $('showWait'); if (sw) sw.onclick = () => {
+      if (m.codes_waiting_n && !m.pending_n) { $('codeShow').value = 'wait'; codePg.reset(); openTab('codes'); return; }   // they're orders, not students yet
+      $('stFilter').value = 'wait'; stPg.reset(); loadSt(); $('stFilter').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
     $('stBody').innerHTML = list.map(s => {
       const flag = s.missing === 0 ? '🟢' : s.missing <= 2 ? '🟡' : '🔴';
       const text = `هلا ${s.name} 👋\nعندك ${s.missing} واجبات ناقصة بكورس مصطفى صلاح. ادخل على ${SITE} وسلّمهن 🎙️`;
@@ -480,18 +499,18 @@ tr:last-child td{border-bottom:0}
   };
 
   // ---------- free-lesson sign-ups ----------
-  let leads = [], ldRes = null, ldPage = 1;
+  let leads = [], ldRes = null; const ldPg = pg();
   $('freeLink').textContent = SITE + 'free';
   const ldParams = extra => qs({ sort: $('ldSort').value, filter: $('ldFilter').value, q: $('ldQ').value.trim() || undefined,
     src: $('ldSrc').selectedIndex > 0 ? $('ldSrc').value : undefined, ...extra });
   async function loadLeads() {
-    let r; try { r = await call('/api/staff/leads?' + ldParams({ page: ldPage }), { token }); } catch (x) { return out(x); }
-    ldRes = r; leads = r.leads; ldPage = r.page;
+    let r; try { r = await call('/api/staff/leads?' + ldParams({ cursor: ldPg.cur }), { token }); } catch (x) { return out(x); }
+    ldRes = r; leads = r.leads;
     const keep = $('ldSrc').selectedIndex > 0 ? $('ldSrc').value : null;
     $('ldSrc').innerHTML = '<option value="">كل المصادر</option>' + r.sources.map(x => `<option value="${esc(x.source)}">${x.source ? esc(x.source) : 'بدون مصدر'} (${x.n})</option>`).join('');
     if (keep !== null) { const i = r.sources.findIndex(x => x.source === keep); if (i >= 0) $('ldSrc').selectedIndex = i + 1; }
     renderLeads();
-    pager('ldPager', r, n => { ldPage = n; loadLeads(); });
+    pager('ldPager', ldPg, r, loadLeads);
   }
   function renderLeads() {
     const list = leads, r = ldRes;
@@ -518,8 +537,8 @@ tr:last-child td{border-bottom:0}
         const l = leads.find(x => x.id === +sel.dataset.id); if (l) l.status = sel.value; toast('انحفظت الحالة'); } catch (x) { out(x); }
     });
   }
-  ['ldSort', 'ldFilter', 'ldSrc'].forEach(id => { $(id).onchange = () => { ldPage = 1; loadLeads(); }; });
-  $('ldQ').oninput = later(() => { ldPage = 1; loadLeads(); });
+  ['ldSort', 'ldFilter', 'ldSrc'].forEach(id => { $(id).onchange = () => { ldPg.reset(); loadLeads(); }; });
+  $('ldQ').oninput = later(() => { ldPg.reset(); loadLeads(); });
   $('leadCsv').onclick = async () => {
     let r; try { r = await call('/api/staff/leads?' + ldParams({ all: 1 }), { token }); } catch (x) { return out(x); }
     csvDownload('free-signups.csv', [['name', 'phone', 'email', 'goal', 'city', 'source', 'preorder', 'pay', 'status', 'homework', 'signed_up']].concat(
@@ -528,13 +547,13 @@ tr:last-child td{border-bottom:0}
 
   // ---------- level test takers ----------
   let lvl = [];
-  let lvlPage = 1;
+  const lvlPg = pg();
   async function loadLvl() {
-    let r; try { r = await call('/api/staff/level-tests?' + qs({ page: lvlPage }), { token }); } catch (x) { return out(x); }
-    lvl = r.tests; lvlPage = r.page;
+    let r; try { r = await call('/api/staff/level-tests?' + qs({ cursor: lvlPg.cur }), { token }); } catch (x) { return out(x); }
+    lvl = r.tests;
     const by = r.by_level || {};
     $('lvlCount').textContent = `${r.total} شخص` + (r.total ? ' · ' + Object.keys(by).sort().map(k => `${k}: ${by[k]}`).join('، ') : '');
-    pager('lvlPager', r, n => { lvlPage = n; loadLvl(); });
+    pager('lvlPager', lvlPg, r, loadLvl);
     const st = { new: 'جديد', contacted: 'تواصلنا', paid: 'دفع ✅', free: 'مجاني 🎁', lost: 'ما يريد' };
     $('lvlBody').innerHTML = lvl.map(t => {
       const text = `هلا ${t.name} 👋 شفنا نتيجتك باختبار المستوى (${t.level}). تحب نحچي وياك عن كورس Speak 360 وشلون يساعدك؟`;
@@ -586,20 +605,39 @@ tr:last-child td{border-bottom:0}
     try { await navigator.clipboard.writeText(t); toast('📋 انسخت'); }
     catch (e) { const r = document.createRange(); r.selectNodeContents($('codeMsg')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('حدد النص وانسخه'); }
   };
-  let codePage = 1;
-  $('codeQ').oninput = later(() => { codePage = 1; loadCodes(); });
+  const codePg = pg();
+  $('codeQ').oninput = later(() => { codePg.reset(); loadCodes(); });
+  $('codeShow').onchange = () => { codePg.reset(); loadCodes(); };
+  // the student's number is written in the code's name ("زينب · 0770 …"): use it for WhatsApp
+  const phoneIn = t => { const d = String(t || '').replace(/[^\d]/g, ' ').split(/\s+/).join(''); const m = d.match(/07[3-9]\d{8}/) || d.match(/9647[3-9]\d{8}/);
+    return m ? (m[0].startsWith('0') ? '964' + m[0].slice(1) : m[0]) : null; };
   async function loadCodes() {
-    let r; try { r = await call('/api/staff/codes?' + qs({ page: codePage, q: $('codeQ').value.trim() || undefined }), { token }); } catch (x) { return out(x); }
-    codePage = r.page;
+    const show = $('codeShow').value;
+    let r; try { r = await call('/api/staff/codes?' + qs({ cursor: codePg.cur, q: $('codeQ').value.trim() || undefined, show }), { token }); } catch (x) { return out(x); }
     $('codeCount').textContent = r.total + ' كود';
-    pager('codePager', r, n => { codePage = n; loadCodes(); });
+    const wt = r.waiting || { n: 0, total: 0 };
+    $('codeNote').hidden = show !== 'wait';
+    $('codeNote').innerHTML = wt.n ? `<span class="pend">${wt.n} طلب بعده يم المندوب: <span class="num">${iqd(wt.total)}</span></span>
+      <div class="muted small">إذا الطالب فعّل كوده ينحسب واصل وينشال من هنا تلقائياً. وإذا رفض الطلب، اضغط "رفض الطلب" حتى ينلغي الكود وما ينحسب.</div>`
+      : '<span class="muted">ماكو طلبات يم المندوب.</span>';
+    pager('codePager', codePg, r, loadCodes);
     $('sellerList').innerHTML = (r.sellers || []).map(n => `<option value="${esc(n)}">`).join('');
     $('codeBody').innerHTML = r.codes.map(c => `<tr><td class="en" style="text-align:right"><b>${esc(c.code)}</b></td><td>${esc(c.label || '')}</td>
       <td class="small">${c.seller ? esc(c.seller) : '<span class="muted">ما مكتوب</span>'}</td>
       <td class="small">${c.free ? '<span class="pill">مجاني</span>' : c.amount ? `<span class="num">${iqd(c.amount)}</span>` : '<span class="muted">ما مكتوب</span>'}</td>
       <td>${c.free ? '<span class="muted">—</span>' : `<label class="rcv"><input type="checkbox" class="rcv-c" data-code="${esc(c.code)}" ${c.received ? 'checked' : ''} ${r.admin ? '' : 'disabled'}> ${c.received ? 'واصل' : '<span class="pend">ما واصل</span>'}</label>`}</td>
-      <td>${c.used_by ? '✅ ' + esc(c.used_by) : '<span class="muted">بعده</span>'}</td><td class="small">${when(c.created_at)}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">ماكو أكواد.</td></tr>';
+      <td>${c.used_by ? '✅ ' + esc(c.used_by) : '<span class="muted">بعده</span>'}</td><td class="small">${when(c.created_at)}
+        ${!c.used_by && !c.free && !c.received ? `<div class="row" style="margin-top:6px">
+          ${phoneIn(c.label) ? `<a class="btn sm y" target="_blank" rel="noopener" href="https://wa.me/${phoneIn(c.label)}?text=${encodeURIComponent('هلا 👋 بخصوص طلب كورس مصطفى صلاح: وصلك المندوب؟')}">واتساب</a>` : ''}
+          ${r.admin ? `<button type="button" class="btn sm ghost cxl" data-code="${esc(c.code)}" data-label="${esc(c.label || c.code)}">رفض الطلب</button>` : ''}</div>` : ''}</td></tr>`).join('')
+      || `<tr><td colspan="7" class="muted">${show === 'wait' ? 'ماكو طلبات يم المندوب.' : 'ماكو أكواد.'}</td></tr>`;
     $('codeBody').querySelectorAll('.rcv-c').forEach(c => c.onchange = () => setReceived(c, loadCodes));
+    $('codeBody').querySelectorAll('.cxl').forEach(b => b.onclick = async () => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟ الكود ينلغي. اضغط مرة ثانية'; b.classList.add('rec'); return; }
+      b.disabled = true;
+      try { await call('/api/staff/code-cancel', { method: 'POST', json: { code: b.dataset.code }, token }); toast('انلغى طلب ' + b.dataset.label); loadCodes(); }
+      catch (x) { b.disabled = false; out(x); }
+    });
   }
 
   // ---------- library ----------
@@ -698,7 +736,52 @@ tr:last-child td{border-bottom:0}
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function start() { show('app'); $('who').textContent = me || ''; openTab('hw'); payProbe(); }
+  // ---------- money-back guarantee (admin only: the tab shows when the server answers) ----------
+  const GU = { on: 'ماشي', lost: 'فوّت', eligible: 'يستحق', claimed: 'طلب الاسترجاع', refunded: 'رجعتله', declined: 'انرفض', expired: 'ما طلب بالوقت', na: 'قبل الضمان' };
+  function guBadge(r) { const n = (r.counts || {}).eligible || 0; $('nGu').hidden = !n; $('nGu').textContent = n; }
+  async function guProbe() {
+    try { const r = await call('/api/staff/guarantees', { token }); $('tabGu').hidden = false; guBadge(r); }
+    catch (x) { $('tabGu').hidden = true; }
+  }
+  async function loadGu() {
+    let r; try { r = await call('/api/staff/guarantees', { token }); } catch (x) { return out(x); }
+    guBadge(r);
+    const c = r.counts || {};
+    $('guRule').textContent = `${r.days} يوم بدون ما يفوّت شي · يطلب خلال ${r.claim_days} يوم`;
+    $('guSum').innerHTML = ['on', 'eligible', 'claimed', 'refunded', 'declined', 'lost', 'expired']
+      .map(k => `<span class="pill">${GU[k]} <b class="num">${c[k] || 0}</b></span>`).join(' ');
+    $('guBody').innerHTML = r.rows.map(g => {
+      const act = g.status === 'claimed' || g.status === 'eligible';
+      const msg = `هلا ${g.name}، بخصوص استرجاع مبلغ كورس Speak 360 (${iqdN(g.amount)})، شلون تحب نرجعلك المبلغ؟`;
+      return `<tr data-id="${g.id}">
+        <td>${esc(g.name)}<div class="muted small en">+${esc(g.phone)}</div>${g.seller ? `<div class="muted small">البائع: ${esc(g.seller)}</div>` : ''}
+          <div class="muted small">${g.accepted_at ? 'وافق على الشروط ' + when(g.accepted_at) : 'ما وافق على الشروط'}</div></td>
+        <td class="num small">${iqdN(g.amount)}</td>
+        <td><span class="pill${g.status === 'claimed' ? ' pend' : ''}">${esc(GU[g.status] || g.status)}</span>
+          ${g.decided_by ? `<div class="muted small">${esc(g.decided_by)}${g.note ? ' · ' + esc(g.note) : ''}</div>` : ''}</td>
+        <td class="small">${when(g.decided_at || g.claimed_at || g.eligible_at)}</td>
+        <td>${act ? `<div class="stack" style="gap:6px;min-width:190px">
+          ${act ? `<a class="btn sm y" target="_blank" rel="noopener" href="https://wa.me/${esc(g.phone)}?text=${encodeURIComponent(msg)}">واتساب</a>` : ''}
+          <input class="input gu-note" placeholder="ملاحظة (إجبارية للرفض)">
+          <div class="row"><button type="button" class="btn sm gu-ok">رجّعت الفلوس</button><button type="button" class="btn sm ghost gu-no">رفض</button></div>
+          <div class="err small gu-err" style="min-height:0"></div></div>` : ''}</td></tr>`;
+    }).join('') || '<tr><td colspan="5" class="muted">ماكو أحد خلّص المدة لحد هسه. إذا طالب يستحق كلّمك على واتساب، يطلع هنا وتكدر تسجّل إنك رجعتله.</td></tr>';
+    $('guBody').querySelectorAll('tr[data-id]').forEach(tr => {
+      const go = async (action, b) => {
+        const note = tr.querySelector('.gu-note').value.trim(), err = tr.querySelector('.gu-err');
+        if (action === 'declined' && !note) { err.textContent = 'اكتب سبب الرفض.'; return; }
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = action === 'refunded' ? 'متأكد؟ اضغط مرة ثانية' : 'متأكد من الرفض؟'; return; }
+        b.disabled = true;
+        try { await call('/api/staff/guarantees/' + tr.dataset.id, { method: 'POST', json: { action, note }, token }); loadGu(); }
+        catch (x) { err.textContent = x.message; b.disabled = false; }
+      };
+      const ok = tr.querySelector('.gu-ok'), no = tr.querySelector('.gu-no');
+      if (ok) ok.onclick = () => go('refunded', ok);
+      if (no) no.onclick = () => go('declined', no);
+    });
+  }
+
+  function start() { show('app'); $('who').textContent = me || ''; openTab('hw'); payProbe(); guProbe(); }
   if (token) start(); else show('login');
 })();
 </script>

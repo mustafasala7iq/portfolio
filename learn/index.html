@@ -206,6 +206,11 @@ section+section{margin-top:26px}
 .resume svg{flex:none;width:20px;height:20px}
 .resume .rs-t{flex:1;min-width:0;display:flex;flex-direction:column}
 .resume .rs-t > span{color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.terms{padding:20px 18px;display:flex;flex-direction:column;gap:14px;border:2px solid var(--black);box-shadow:0 4px 0 var(--black)}
+.terms h2{margin:0;font:800 1.25rem/1.4 var(--font-display)}
+.terms ol{margin:0;padding:0 22px 0 0;display:flex;flex-direction:column;gap:8px}
+.terms li{line-height:1.65}
+.terms .btn{width:100%}
 .miss-line{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--yellow-wash);color:var(--ink-2);font:600 1rem/1.5 var(--font-body)}
 .miss-line .go{margin-inline-start:auto;font-weight:800}
 .logout-link{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin:36px auto 0;min-height:44px;padding:10px 16px;color:var(--muted);font:600 1rem/1.5 var(--font-body);text-decoration:underline;text-underline-offset:4px}
@@ -331,6 +336,7 @@ section+section{margin-top:26px}
 
     <div id="paidView" hidden>
       <div class="card intro-top" id="introTop" hidden></div>
+      <div class="card terms" id="termsBox" hidden></div>
       <div class="today2 card" id="today"></div>
       <button type="button" class="resume" id="resume" hidden></button>
       <button type="button" class="miss-line" id="missLine" hidden></button>
@@ -732,6 +738,7 @@ section+section{margin-top:26px}
     $('heroTag').textContent = d.finished ? 'خلصت الكورس! 🎉 تكدر ترجع لأي درس بأي وقت.'
       : `اليوم ${d.day} من ${d.total}${ch ? ' · ' + ch.ar : ''}`;
     renderJourney();
+    if (renderTerms()) return;
     renderToday();
     renderLists();
     $('mtnBox').hidden = true;
@@ -811,6 +818,34 @@ section+section{margin-top:26px}
   }
 
   // ---- today: one small card: what opened today, its tasks, one button ----
+  // ---- the course agreement: shown once at the start; the student agrees and the course opens ----
+  function renderTerms() {
+    const t = data.terms, box = $('termsBox'), rest = [...$('paidView').children].filter(e => e !== box);
+    box.hidden = !t;
+    if (t) $('accentBox').hidden = true;                      // one thing at a time: the voices question comes after
+    rest.forEach(e => { if (t) { e.dataset.termsHid = e.hidden ? '1' : ''; e.hidden = true; } else if (e.dataset.termsHid !== undefined) { e.hidden = e.dataset.termsHid === '1'; delete e.dataset.termsHid; } });
+    if (!t) { box.innerHTML = ''; return false; }
+    const at = `${t.send_hour % 12 || 12} العصر`, iqd = Number(t.amount || 0).toLocaleString('en-US') + ' د.ع';
+    box.innerHTML = `<h2>قبل ما نبدي</h2>
+      <p style="margin:0">هاي الأمور اللي نتفق عليها من أول يوم:</p>
+      <ol>
+        <li>أشوف كل محاضرة لآخرها.</li>
+        <li>أحل الكويز واللعبة مال كل محاضرة.</li>
+        <li>أسجّل واجباتي كل يوم: واجب التقليد وواجب Daily English.</li>
+        <li>أخلّص شغل كل يوم قبل ما ينفتح درس اليوم اللي بعده (الساعة ${at}).</li>
+        <li>إذا التزمت بهذا أول ${t.days} يوم بدون ما أفوّت ولا يوم، يحقلي أسترجع مبلغ الكورس كامل (${iqd}) إذا طلبته خلال ${t.claim_days} يوم من نهاية المدة.</li>
+        <li>إذا فوّتت أي شي بأي يوم من هالمدة، يسقط حق الاسترجاع، والكورس يبقى مفتوح إلي أكمّله على راحتي.</li>
+      </ol>
+      <button type="button" class="btn y" id="termsOk">موافق، خلّينا نبدي</button>
+      <div class="err small" id="termsErr" style="min-height:0"></div>`;
+    $('termsOk').onclick = async () => {
+      const b = $('termsOk'); b.disabled = true;
+      try { await call('/api/terms/accept', { method: 'POST', token }); data.terms = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      catch (x) { $('termsErr').textContent = x.message; b.disabled = false; }
+    };
+    return true;
+  }
+
   function renderToday() {
     const d = data, day = d.days[d.days.length - 1], L = dayLabel(day);
     const intro = day.number === 1 && !d.finished && d.intro.length;      // day 1 only, then it is lecture 0 in the list
