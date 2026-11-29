@@ -206,6 +206,22 @@ section+section{margin-top:26px}
 .resume svg{flex:none;width:20px;height:20px}
 .resume .rs-t{flex:1;min-width:0;display:flex;flex-direction:column}
 .resume .rs-t > span{color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gu{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.gu-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gu-h b{font:800 1.02rem/1.4 var(--font-display)}
+.gu-n{font:700 .85rem/1.4 var(--font-display);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.gu-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.gu-bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.gu ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.gu li{display:flex;gap:8px;align-items:center;font-size:.97rem}
+.gu li::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line-2)}
+.gu li.ok{color:var(--muted)}
+.gu li.ok::before{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 3px var(--card)}
+.gu-due{font-size:.9rem;color:var(--ink-2)}
+.gu.win{border:2px solid var(--green);background:var(--green-soft)}
+.gu.off{background:var(--paper);box-shadow:none}
+.gu details summary{cursor:pointer;color:var(--muted);font-size:.88rem}
+.gu details p{margin:6px 0 0;font-size:.9rem;color:var(--ink-2)}
 .miss-line{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--yellow-wash);color:var(--ink-2);font:600 1rem/1.5 var(--font-body)}
 .miss-line .go{margin-inline-start:auto;font-weight:800}
 .logout-link{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin:36px auto 0;min-height:44px;padding:10px 16px;color:var(--muted);font:600 1rem/1.5 var(--font-body);text-decoration:underline;text-underline-offset:4px}
@@ -332,6 +348,7 @@ section+section{margin-top:26px}
     <div id="paidView" hidden>
       <div class="card intro-top" id="introTop" hidden></div>
       <div class="today2 card" id="today"></div>
+      <div class="card gu" id="guBox" hidden></div>
       <button type="button" class="resume" id="resume" hidden></button>
       <button type="button" class="miss-line" id="missLine" hidden></button>
 
@@ -733,6 +750,7 @@ section+section{margin-top:26px}
       : `اليوم ${d.day} من ${d.total}${ch ? ' · ' + ch.ar : ''}`;
     renderJourney();
     renderToday();
+    renderGuarantee();
     renderLists();
     $('mtnBox').hidden = true;
     if (d.next_open) { countdown(); tick = setInterval(countdown, 30000); }
@@ -811,6 +829,47 @@ section+section{margin-top:26px}
   }
 
   // ---- today: one small card: what opened today, its tasks, one button ----
+  // ---- the money-back guarantee: finish the first 60 days without missing anything, each before the next day opens ----
+  const iqd = n => Number(n || 0).toLocaleString('en-US') + ' د.ع';
+  const guDate = iso => new Date(iso).toLocaleDateString('ar-IQ-u-nu-latn', { day: 'numeric', month: 'long' });
+  function renderGuarantee() {
+    const g = data.guarantee, box = $('guBox');
+    box.hidden = !g; if (!g) return;
+    box.className = 'card gu' + (g.status === 'eligible' || g.status === 'refunded' ? ' win' : g.status === 'lost' || g.status === 'declined' ? ' off' : '');
+    const terms = `<details><summary>شروط الضمان</summary><p>إذا كمّلت أول ${g.days} يوم من الكورس بدون ما تفوّت ولا محاضرة ولا كويز ولا واجب، ترجعلك فلوسك كاملة (${iqd(g.amount)}) إذا طلبتها. كل يوم لازم يخلص قبل ما ينفتح درس اليوم اللي بعده (الساعة ${data.send_hour % 12 || 12} العصر). تكدر تطلب الاسترجاع خلال ${g.claim_days} يوم من نهاية المدة.</p></details>`;
+    if (g.status === 'on') {
+      const items = g.today || [], left = items.filter(i => !i.done).length;
+      const pct = Math.round(100 * g.done_days / g.days);
+      box.innerHTML = `<div class="gu-h"><b>🛡️ ضمان استرجاع كامل المبلغ</b><span class="gu-n">${g.done_days} من ${g.days} يوم</span></div>
+        <div class="gu-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${g.days}" aria-valuenow="${g.done_days}"><i style="width:${pct}%"></i></div>
+        ${g.day ? `<ul>${items.map(i => `<li class="${i.done ? 'ok' : ''}">${esc(i.label)}</li>`).join('')}</ul>
+        <div class="gu-due">${left ? `باقي ${left} من شغل اليوم ${g.day}. خلّصه قبل ${data.send_hour % 12 || 12} العصر ${guDate(g.deadline)} حتى يبقى الضمان إلك.` : `✅ خلّصت شغل اليوم ${g.day}، الضمان بعده إلك.`}</div>` : ''}
+        ${terms}`;
+    } else if (g.status === 'eligible') {
+      box.innerHTML = `<div class="gu-h"><b>🎉 خلّصت ${g.days} يوم بدون ما تفوّت شي</b></div>
+        <p style="margin:0">التزامك يستاهل. الضمان إلك: إذا تحس الكورس ما فادك، تكدر ترجّع ${iqd(g.amount)} كاملة. اطلبها قبل ${guDate(g.claim_until)}.</p>
+        <button type="button" class="btn" id="guClaim">اطلب استرجاع المبلغ</button><div class="err small" id="guErr" style="min-height:0"></div>
+        <p class="muted small" style="margin:0">وإذا تريد تكمل، كل الدروس تبقى مفتوحة إلك.</p>`;
+      $('guClaim').onclick = async () => {
+        const b = $('guClaim');
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟ اضغط مرة ثانية حتى نرسل الطلب'; return; }
+        b.disabled = true;
+        try { await call('/api/guarantee/claim', { method: 'POST', token }); toast('✅ وصلنا طلبك'); await load(false); }
+        catch (x) { $('guErr').textContent = x.message; b.disabled = false; }
+      };
+    } else if (g.status === 'claimed') {
+      box.innerHTML = `<div class="gu-h"><b>🛡️ وصلنا طلب الاسترجاع</b></div>
+        <p style="margin:0">راح نتواصل وياك على واتساب حتى نرجعلك ${iqd(g.amount)}.</p>`;
+    } else if (g.status === 'refunded') {
+      box.innerHTML = `<div class="gu-h"><b>✅ رجعنالك المبلغ</b></div><p style="margin:0">شكراً لأنك جربت ويانا. الدروس تبقى مفتوحة إلك إذا حبيت ترجعلها.</p>`;
+    } else if (g.status === 'declined') {
+      box.innerHTML = `<div class="gu-h"><b>طلب الاسترجاع ما انقبل</b></div><p style="margin:0" class="muted">إذا عندك سؤال كلّمنا على واتساب.</p>`;
+    } else if (g.status === 'lost') {
+      box.innerHTML = `<div class="gu-h"><b class="muted">🛡️ الضمان انتهى</b></div>
+        <p style="margin:0" class="muted">${esc(g.lost_reason || '')}${g.lost_reason ? '. ' : ''}الضمان كان على الالتزام الكامل، بس الكورس نفسه ما ينتهي: كل الدروس تبقى مفتوحة وكمّل على راحتك.</p>`;
+    }
+  }
+
   function renderToday() {
     const d = data, day = d.days[d.days.length - 1], L = dayLabel(day);
     const intro = day.number === 1 && !d.finished && d.intro.length;      // day 1 only, then it is lecture 0 in the list

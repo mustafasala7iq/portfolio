@@ -91,6 +91,7 @@ tr:last-child td{border-bottom:0}
     <button role="tab" data-t="codes">أكواد التفعيل</button>
     <button role="tab" data-t="lib">الفيديوهات</button>
     <button role="tab" data-t="pay" id="tabPay" hidden>المدفوعات<span class="n" id="nPay" hidden>0</span></button>
+    <button role="tab" data-t="gu" id="tabGu" hidden>الضمان<span class="n" id="nGu" hidden>0</span></button>
   </nav>
 
   <section id="t-hw">
@@ -185,6 +186,12 @@ tr:last-child td{border-bottom:0}
     <div class="pager" id="codePager" hidden></div>
   </section>
 
+  <section id="t-gu" hidden class="stack">
+    <div class="hd"><h2 style="font-size:1.15rem">ضمان استرجاع المبلغ</h2><span class="muted small" id="guRule"></span></div>
+    <div class="card pad" id="guSum"></div>
+    <div class="tbl-wrap"><table><thead><tr><th>الطالب</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead><tbody id="guBody"></tbody></table></div>
+  </section>
+
   <section id="t-pay" hidden class="stack">
     <div class="hd"><h2 style="font-size:1.15rem">المدفوعات الأونلاين</h2><span class="muted small" id="payEnv"></span></div>
     <div class="card pad pay-alerts" id="payAlerts" hidden></div>
@@ -236,9 +243,9 @@ tr:last-child td{border-bottom:0}
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => openTab(b.dataset.t));
   function openTab(t) {
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
-    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay'].forEach(x => { $('t-' + x).hidden = x !== t; });
+    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay', 'gu'].forEach(x => { $('t-' + x).hidden = x !== t; });
     if (t !== 'hw') $('bulkFab').hidden = true;
-    ({ hw: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay })[t]();
+    ({ hw: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay, gu: loadGu })[t]();
   }
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
     hwStatus = b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadHw();
@@ -729,7 +736,51 @@ tr:last-child td{border-bottom:0}
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function start() { show('app'); $('who').textContent = me || ''; openTab('hw'); payProbe(); }
+  // ---------- money-back guarantee (admin only: the tab shows when the server answers) ----------
+  const GU = { on: 'ماشي', lost: 'فوّت', eligible: 'يستحق', claimed: 'طلب الاسترجاع', refunded: 'رجعتله', declined: 'انرفض', expired: 'ما طلب بالوقت', na: 'قبل الضمان' };
+  function guBadge(r) { const n = (r.counts || {}).claimed || 0; $('nGu').hidden = !n; $('nGu').textContent = n; }
+  async function guProbe() {
+    try { const r = await call('/api/staff/guarantees', { token }); $('tabGu').hidden = false; guBadge(r); }
+    catch (x) { $('tabGu').hidden = true; }
+  }
+  async function loadGu() {
+    let r; try { r = await call('/api/staff/guarantees', { token }); } catch (x) { return out(x); }
+    guBadge(r);
+    const c = r.counts || {};
+    $('guRule').textContent = `${r.days} يوم بدون ما يفوّت شي · يطلب خلال ${r.claim_days} يوم`;
+    $('guSum').innerHTML = ['on', 'eligible', 'claimed', 'refunded', 'declined', 'lost', 'expired']
+      .map(k => `<span class="pill">${GU[k]} <b class="num">${c[k] || 0}</b></span>`).join(' ');
+    $('guBody').innerHTML = r.rows.map(g => {
+      const act = g.status === 'claimed' || g.status === 'eligible';
+      const msg = `هلا ${g.name}، وصلنا طلب استرجاع مبلغ كورس Speak 360. شلون تحب نرجعلك ${iqdN(g.amount)}؟`;
+      return `<tr data-id="${g.id}">
+        <td>${esc(g.name)}<div class="muted small en">+${esc(g.phone)}</div>${g.seller ? `<div class="muted small">البائع: ${esc(g.seller)}</div>` : ''}</td>
+        <td class="num small">${iqdN(g.amount)}</td>
+        <td><span class="pill${g.status === 'claimed' ? ' pend' : ''}">${esc(GU[g.status] || g.status)}</span>
+          ${g.decided_by ? `<div class="muted small">${esc(g.decided_by)}${g.note ? ' · ' + esc(g.note) : ''}</div>` : ''}</td>
+        <td class="small">${when(g.decided_at || g.claimed_at || g.eligible_at)}</td>
+        <td>${act ? `<div class="stack" style="gap:6px;min-width:190px">
+          ${g.status === 'claimed' ? `<a class="btn sm y" target="_blank" rel="noopener" href="https://wa.me/${esc(g.phone)}?text=${encodeURIComponent(msg)}">واتساب</a>` : ''}
+          <input class="input gu-note" placeholder="ملاحظة (إجبارية للرفض)">
+          <div class="row"><button type="button" class="btn sm gu-ok">رجّعت الفلوس</button><button type="button" class="btn sm ghost gu-no">رفض</button></div>
+          <div class="err small gu-err" style="min-height:0"></div></div>` : ''}</td></tr>`;
+    }).join('') || '<tr><td colspan="5" class="muted">ماكو أحد خلّص المدة لحد هسه.</td></tr>';
+    $('guBody').querySelectorAll('tr[data-id]').forEach(tr => {
+      const go = async (action, b) => {
+        const note = tr.querySelector('.gu-note').value.trim(), err = tr.querySelector('.gu-err');
+        if (action === 'declined' && !note) { err.textContent = 'اكتب سبب الرفض.'; return; }
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = action === 'refunded' ? 'متأكد؟ اضغط مرة ثانية' : 'متأكد من الرفض؟'; return; }
+        b.disabled = true;
+        try { await call('/api/staff/guarantees/' + tr.dataset.id, { method: 'POST', json: { action, note }, token }); loadGu(); }
+        catch (x) { err.textContent = x.message; b.disabled = false; }
+      };
+      const ok = tr.querySelector('.gu-ok'), no = tr.querySelector('.gu-no');
+      if (ok) ok.onclick = () => go('refunded', ok);
+      if (no) no.onclick = () => go('declined', no);
+    });
+  }
+
+  function start() { show('app'); $('who').textContent = me || ''; openTab('hw'); payProbe(); guProbe(); }
   if (token) start(); else show('login');
 })();
 </script>
