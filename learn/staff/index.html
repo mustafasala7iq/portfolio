@@ -92,6 +92,8 @@ tr:last-child td{border-bottom:0}
     <button role="tab" data-t="codes">أكواد التفعيل</button>
     <button role="tab" data-t="lib">الفيديوهات</button>
     <button role="tab" data-t="pay" id="tabPay" hidden>المدفوعات<span class="n" id="nPay" hidden>0</span></button>
+    <button role="tab" data-t="feed">الساحة<span class="n" id="nFeed" hidden>0</span></button>
+    <button role="tab" data-t="chg">تحدي الأسبوع</button>
     <button role="tab" data-t="gu" id="tabGu" hidden>الضمان<span class="n" id="nGu" hidden>0</span></button>
   </nav>
 
@@ -187,6 +189,30 @@ tr:last-child td{border-bottom:0}
     <div class="pager" id="codePager" hidden></div>
   </section>
 
+  <section id="t-feed" hidden class="stack">
+    <div class="hd"><h2 style="font-size:1.15rem">الساحة</h2>
+      <div class="seg" id="feedSeg"><button data-f="reported" aria-pressed="true">مبلّغ عنها <b id="fcRep"></b></button><button data-f="all" aria-pressed="false">الكل <b id="fcAll"></b></button><button data-f="hidden" aria-pressed="false">المخفية <b id="fcHid"></b></button></div></div>
+    <div class="card pad stack">
+      <label class="small muted" for="fdText">انشر باسم Speak 360 (تكدر تحط روابط)</label>
+      <textarea class="input" id="fdText" rows="3" maxlength="2000" placeholder="مثلاً: سؤال اليوم: What's your favorite word this week?"></textarea>
+      <div class="row" style="justify-content:space-between"><label class="rcv"><input type="checkbox" id="fdPin"> ثبّته فوك</label><button type="button" class="btn y sm" id="fdGo">انشر</button></div>
+    </div>
+    <div class="stack" id="fdList"></div>
+    <button type="button" class="btn ghost sm" id="fdMore" hidden style="align-self:center">أقدم</button>
+  </section>
+
+  <section id="t-chg" hidden class="stack">
+    <div class="hd"><h2 style="font-size:1.15rem">تحدي الأسبوع</h2><span class="muted small">التسجيلات توصلكم بس. تختارون الأحلى وتعلنون أسماءهم بالساحة.</span></div>
+    <form class="card pad stack" id="chgForm">
+      <div class="field"><label for="chT">السؤال</label><input class="input" id="chT" maxlength="200" dir="auto" placeholder="Describe your perfect weekend in 30 seconds"></div>
+      <div class="field"><label for="chP">شرح قصير (اختياري)</label><textarea class="input" id="chP" rows="2" maxlength="2000" dir="auto"></textarea></div>
+      <div class="row"><label style="flex:1">يبدي<input class="input" type="date" id="chS"></label><label style="flex:1">ينتهي<input class="input" type="date" id="chE"></label></div>
+      <button class="btn y">انشر التحدي</button><div class="err small" id="chErr" style="min-height:0"></div>
+    </form>
+    <div class="stack" id="chList"></div>
+    <div class="card pad stack" id="chDetail" hidden></div>
+  </section>
+
   <section id="t-gu" hidden class="stack">
     <div class="hd"><h2 style="font-size:1.15rem">ضمان استرجاع المبلغ</h2><span class="muted small" id="guRule"></span></div>
     <div class="card pad" id="guSum"></div>
@@ -245,14 +271,14 @@ tr:last-child td{border-bottom:0}
   function openTab(t) {
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
     const sec = t === 'msg' ? 'hw' : t;                  // messages use the homework list, filtered to the students' messages
-    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay', 'gu'].forEach(x => { $('t-' + x).hidden = x !== sec; });
+    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay', 'gu', 'feed', 'chg'].forEach(x => { $('t-' + x).hidden = x !== sec; });
     if (sec !== 'hw') $('bulkFab').hidden = true;
     if (sec === 'hw') {
       hwKind = t === 'msg' ? 'notes' : 'hw';
       $('hwHead').textContent = t === 'msg' ? 'رسائل الطلاب' : 'الواجبات';
       $('segPending').textContent = t === 'msg' ? 'تنتظر رد' : 'تنتظر التصحيح';
     }
-    ({ hw: loadHw, msg: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay, gu: loadGu })[t]();
+    ({ hw: loadHw, msg: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay, gu: loadGu, feed: loadFeed, chg: loadChg })[t]();
   }
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
     hwStatus = b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadHw();
@@ -791,7 +817,96 @@ tr:last-child td{border-bottom:0}
     });
   }
 
-  function start() { show('app'); $('who').textContent = me || ''; openTab('hw'); payProbe(); guProbe(); }
+  // ---------- الساحة: moderation (any staff) ----------
+  let fdShow = 'reported', fdNext = null;
+  document.querySelectorAll('#feedSeg button').forEach(b => b.onclick = () => { fdShow = b.dataset.f; document.querySelectorAll('#feedSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadFeed(); });
+  function fdCounts(c) { $('fcRep').textContent = c.reported; $('fcAll').textContent = c.all; $('fcHid').textContent = c.hidden; $('nFeed').hidden = !c.reported; $('nFeed').textContent = c.reported; }
+  async function feedProbe() { try { fdCounts((await call('/api/staff/feed?show=reported', { token })).counts); } catch (x) {} }
+  async function loadFeed(more) {
+    let r; try { r = await call('/api/staff/feed?show=' + fdShow + (more && fdNext ? '&before=' + fdNext : ''), { token }); } catch (x) { return out(x); }
+    fdCounts(r.counts); fdNext = r.next; $('fdMore').hidden = !r.next;
+    const box = $('fdList'); if (!more) box.innerHTML = '';
+    if (!r.posts.length && !more) box.innerHTML = `<div class="card pad muted">${fdShow === 'reported' ? '👏 ماكو بلاغات.' : 'ماكو منشورات.'}</div>`;
+    r.posts.forEach(p => {
+      const el = document.createElement('article'); el.className = 'card pad stack';
+      const who = p.author.staff ? `<b>${esc(p.staff_name === 'system' ? 'تلقائي' : p.staff_name || 'الفريق')}</b> <span class="pill">باسم Speak 360</span>` : `<b>${esc(p.full_name || '')}</b>${p.banned ? ' <span class="pill pend">موقوف عن النشر</span>' : ''}`;
+      el.innerHTML = `<div class="hd"><div>${who}</div><span class="muted small">${when(p.at)}</span></div>
+        ${p.parent ? `<div class="muted small">ردّ على: «${esc(p.parent.text)}»</div>` : ''}
+        <div class="msg" dir="auto" style="white-space:pre-wrap">${esc(p.text)}</div>
+        <div class="muted small">👏 ${p.claps} · 💬 ${p.replies_n}${p.reports ? ` · <span class="pend">🚩 ${p.reports} بلاغ</span>` : ''}${p.pinned ? ' · 📌 مثبّت' : ''}${p.hidden_at ? ` · مخفي (${esc(p.hidden_by === 'author' ? 'حذفه صاحبه' : p.hidden_by)})` : ''}</div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          ${p.hidden_at ? (p.hidden_by === 'author' ? '' : '<button type="button" class="btn sm ghost" data-a="show">رجّعه</button>') : '<button type="button" class="btn sm" data-a="hide">اخفيه</button>'}
+          ${!p.parent_id && !p.hidden_at ? `<button type="button" class="btn sm ghost" data-a="${p.pinned ? 'unpin' : 'pin'}">${p.pinned ? 'شيل التثبيت' : 'ثبّته'}</button>` : ''}
+          ${!p.parent_id && !p.hidden_at ? '<button type="button" class="btn sm ghost" data-a="reply">ردّ باسم Speak 360</button>' : ''}
+          ${p.student_id ? `<button type="button" class="btn sm ghost" data-ban="${p.banned ? 0 : 1}">${p.banned ? 'رجّعله النشر' : 'وقّفه عن النشر'}</button>` : ''}
+        </div><div class="rp-box"></div>`;
+      el.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+        if (b.dataset.a === 'reply') {
+          const bx = el.querySelector('.rp-box');
+          bx.innerHTML = '<div class="row"><input class="input" maxlength="1000" dir="auto" style="flex:1;min-width:0" placeholder="ردّك"><button type="button" class="btn sm y">أرسل</button></div>';
+          bx.querySelector('button').onclick = async () => { const t = bx.querySelector('input').value.trim(); if (!t) return;
+            try { await call('/api/staff/feed', { method: 'POST', json: { text: t, parent_id: p.id }, token }); toast('✅ انرسل الرد'); loadFeed(); } catch (x) { out(x); } };
+          bx.querySelector('input').focus(); return;
+        }
+        try { await call('/api/staff/feed/' + p.id, { method: 'POST', json: { action: b.dataset.a }, token }); loadFeed(); } catch (x) { out(x); }
+      });
+      const ban = el.querySelector('[data-ban]');
+      if (ban) ban.onclick = async () => {
+        if (ban.dataset.sure !== '1') { ban.dataset.sure = '1'; ban.textContent = 'متأكد؟ اضغط مرة ثانية'; return; }
+        try { await call('/api/staff/community-ban', { method: 'POST', json: { student_id: p.student_id, ban: ban.dataset.ban === '1' }, token }); loadFeed(); } catch (x) { out(x); }
+      };
+      box.appendChild(el);
+    });
+  }
+  $('fdMore').onclick = () => loadFeed(true);
+  $('fdGo').onclick = async () => {
+    const text = $('fdText').value.trim(); if (!text) return toast('اكتب شي أول');
+    $('fdGo').disabled = true;
+    try { await call('/api/staff/feed', { method: 'POST', json: { text, pinned: $('fdPin').checked }, token }); $('fdText').value = ''; $('fdPin').checked = false; toast('✅ انتشر'); fdShow = 'all';
+      document.querySelectorAll('#feedSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === 'all'))); loadFeed(); }
+    catch (x) { out(x); } finally { $('fdGo').disabled = false; }
+  };
+
+  // ---------- تحدي الأسبوع ----------
+  const CH_STATE = { live: '🟢 شغّال', soon: '⏳ يبدي لاحقاً', ended: 'خلص' };
+  const isoDay = d => d.toISOString().slice(0, 10);
+  async function loadChg() {
+    if (!$('chS').value) { const t = new Date(); $('chS').value = isoDay(t); $('chE').value = isoDay(new Date(t.getTime() + 6 * 864e5)); }
+    let r; try { r = await call('/api/staff/challenges', { token }); } catch (x) { return out(x); }
+    $('chList').innerHTML = r.challenges.map(c => `<button type="button" class="card pad ch-row" data-id="${c.id}" style="all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px">
+      <div class="hd"><b dir="auto">${esc(c.title)}</b><span class="pill">${CH_STATE[c.state]}</span></div>
+      <div class="muted small">${c.starts_on} ← ${c.ends_on} · ${c.entries} تسجيل${c.winners ? ` · 🏆 ${c.winners}` : ''}${c.announced_at ? ' · انعلن' : ''}</div></button>`).join('') || '<div class="card pad muted">بعد ماكو تحديات. اكتب أول واحد فوك.</div>';
+    $('chList').querySelectorAll('.ch-row').forEach(b => b.onclick = () => chDetail(b.dataset.id));
+  }
+  $('chgForm').onsubmit = async e => {
+    e.preventDefault(); $('chErr').textContent = '';
+    try { await call('/api/staff/challenges', { method: 'POST', json: { title: $('chT').value, prompt: $('chP').value, starts_on: $('chS').value, ends_on: $('chE').value }, token });
+      $('chT').value = ''; $('chP').value = ''; toast('✅ انتشر التحدي'); loadChg(); }
+    catch (x) { $('chErr').textContent = x.message; }
+  };
+  async function chDetail(id) {
+    let r; try { r = await call('/api/staff/challenges/' + id, { token }); } catch (x) { return out(x); }
+    const box = $('chDetail'), c = r.challenge; box.hidden = false;
+    box.innerHTML = `<div class="hd"><h3 dir="auto" style="margin:0">${esc(c.title)}</h3><button type="button" class="btn sm ghost" id="chClose">سكّر</button></div>
+      ${r.entries.map(e => `<div class="stack" style="gap:6px;border-top:1px solid var(--line);padding-top:10px">
+        <div class="hd"><b>${esc(e.name)}</b><span class="muted small en">+${esc(e.phone)} · ${when(e.at)}</span></div>
+        <audio controls preload="none" src="${fileUrl(e.audio, token)}"></audio>
+        <label class="rcv"><input type="checkbox" class="win" data-id="${e.id}" ${e.winner ? 'checked' : ''}> 🏆 من الأحلى</label></div>`).join('') || '<p class="muted">بعد محد سجّل.</p>'}
+      ${r.entries.length ? `<div class="stack" style="border-top:1px solid var(--line);padding-top:10px"><input class="input" id="chAnn" maxlength="1000" placeholder="كلمة ويا الإعلان (اختياري)">
+        <button type="button" class="btn y" id="chAnnGo">${c.announced_at ? 'أعلن مرة ثانية بالساحة' : 'أعلن الفائزين بالساحة'}</button><div class="muted small">ينكتب الاسم الأول بس.</div></div>` : ''}`;
+    $('chClose').onclick = () => { box.hidden = true; };
+    box.querySelectorAll('.win').forEach(i => i.onchange = async () => {
+      try { await call(`/api/staff/challenges/${id}/winner`, { method: 'POST', json: { entry_id: +i.dataset.id, winner: i.checked }, token }); } catch (x) { out(x); i.checked = !i.checked; }
+    });
+    const ann = $('chAnnGo');
+    if (ann) ann.onclick = async () => {
+      try { await call(`/api/staff/challenges/${id}/announce`, { method: 'POST', json: { text: $('chAnn').value }, token }); toast('✅ انعلن بالساحة'); loadChg(); chDetail(id); }
+      catch (x) { out(x); }
+    };
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function start() { show('app'); $('who').textContent = me || ''; openTab('hw'); payProbe(); guProbe(); feedProbe(); }
   if (token) start(); else show('login');
 })();
 </script>

@@ -211,6 +211,46 @@ section+section{margin-top:26px}
 .terms ol{margin:0;padding:0 22px 0 0;display:flex;flex-direction:column;gap:8px}
 .terms li{line-height:1.65}
 .terms .btn{width:100%}
+.vsw{display:flex;gap:6px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);margin:0 0 16px}
+.vsw button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;font:700 1rem/1.3 var(--font-display);color:var(--ink-2);position:relative}
+.vsw button[aria-pressed="true"]{background:var(--black);color:#fff}
+.vsw button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.vsw .dot{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block}
+.ms{padding:16px;display:flex;gap:14px;align-items:center;background:var(--yellow);border:2px solid var(--black);box-shadow:0 4px 0 var(--black)}
+.ms b{font:900 1.1rem/1.4 var(--font-display);display:block}
+.ms .ms-x{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;flex:none;font-size:1.1rem}
+.ms-n{font:900 2.2rem/1 var(--font-display);flex:none;width:64px;height:64px;border-radius:16px;background:var(--black);color:var(--yellow);display:grid;place-items:center}
+.chg{padding:16px;display:flex;flex-direction:column;gap:10px}
+.chg-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.chg-h b{font:800 1.05rem/1.4 var(--font-display)}
+.chg-q{font:700 1.15rem/1.5 var(--font-body);direction:ltr;text-align:left;unicode-bidi:plaintext}
+.chg-p{margin:0;color:var(--ink-2);unicode-bidi:plaintext}
+.compose{padding:14px;display:flex;flex-direction:column;gap:8px}
+.compose textarea{min-height:84px;resize:vertical;unicode-bidi:plaintext}
+.compose-f{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.feed{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.post{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.post.pin{border:2px solid var(--black)}
+.post-h{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--muted)}
+.post-h b{color:var(--ink);font:800 1rem/1.3 var(--font-display)}
+.post-h .tm{margin-inline-start:auto;white-space:nowrap}
+.post-badge{font:700 .72rem/1 var(--font-display);background:var(--black);color:var(--yellow);padding:4px 7px;border-radius:6px}
+.post-t{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;line-height:1.7}
+.post-a{display:flex;gap:6px;align-items:center}
+.pa{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);font:600 .9rem/1 var(--font-body);display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
+.pa[aria-pressed="true"]{background:var(--yellow-soft);border-color:var(--yellow);color:var(--ink)}
+.pa:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.pa.more{margin-inline-start:auto;border-color:transparent}
+.post-menu{display:flex;gap:8px;justify-content:flex-end}
+.reps{display:flex;flex-direction:column;gap:8px;border-inline-start:3px solid var(--line);padding-inline-start:12px;margin-inline-start:4px}
+.rep{display:flex;flex-direction:column;gap:4px}
+.rep .post-t{font-size:.97rem}
+.rep-f{display:flex;gap:8px}
+.rep-f input{flex:1;min-width:0;min-height:44px}
+.feed-more{align-self:center}
+.shot{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px}
+.shot-in{background:var(--card);border-radius:18px;padding:14px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:10px}
+.shot-in img{border-radius:12px;width:100%;height:auto}
 .miss-line{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--yellow-wash);color:var(--ink-2);font:600 1rem/1.5 var(--font-body)}
 .miss-line .go{margin-inline-start:auto;font-weight:800}
 .logout-link{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin:36px auto 0;min-height:44px;padding:10px 16px;color:var(--muted);font:600 1rem/1.5 var(--font-body);text-decoration:underline;text-underline-offset:4px}
@@ -330,14 +370,27 @@ section+section{margin-top:26px}
     <div class="meta" id="heroMeta" hidden></div>
   </div></div>
   <main><div class="inner">
+    <nav class="vsw" id="viewSw" hidden aria-label="القسم">
+      <button type="button" data-v="learn" aria-pressed="true">📚 دروسي</button>
+      <button type="button" data-v="comm" aria-pressed="false">💬 الساحة <span class="dot" id="commDot" hidden></span></button>
+    </nav>
     <div id="mtnBox" class="card mtn-card" hidden><div class="sec-h"><h2>رحلتك</h2><span class="muted small" id="mtnMeta"></span></div><div class="chps" id="chPills" hidden></div><div id="mtn"></div></div>
     <button type="button" class="fbnote" id="fbNote" hidden></button>
     <div class="card acc" id="accentBox" hidden></div>
 
+    <div id="commView" hidden>
+      <div class="card chg" id="commChg" hidden></div>
+      <div class="card compose" id="compose"></div>
+      <div class="feed" id="feed"></div>
+      <button type="button" class="btn ghost feed-more" id="feedMore" hidden>اعرض منشورات أقدم</button>
+    </div>
+
     <div id="paidView" hidden>
       <div class="card intro-top" id="introTop" hidden></div>
       <div class="card terms" id="termsBox" hidden></div>
+      <div class="card ms" id="msBox" hidden></div>
       <div class="today2 card" id="today"></div>
+      <div class="card chg" id="chgBox" hidden></div>
       <button type="button" class="resume" id="resume" hidden></button>
       <button type="button" class="miss-line" id="missLine" hidden></button>
 
@@ -738,7 +791,13 @@ section+section{margin-top:26px}
     $('heroTag').textContent = d.finished ? 'خلصت الكورس! 🎉 تكدر ترجع لأي درس بأي وقت.'
       : `اليوم ${d.day} من ${d.total}${ch ? ' · ' + ch.ar : ''}`;
     renderJourney();
-    if (renderTerms()) return;
+    if (renderTerms()) { $('viewSw').hidden = true; return; }
+    $('viewSw').hidden = false;
+    commDot();
+    if (view === 'comm') { showView('comm'); return; }
+    showView('learn');
+    renderMilestone();
+    renderChallenge($('chgBox'));
     renderToday();
     renderLists();
     $('mtnBox').hidden = true;
@@ -844,6 +903,181 @@ section+section{margin-top:26px}
       catch (x) { $('termsErr').textContent = x.message; b.disabled = false; }
     };
     return true;
+  }
+
+  // ================= the community: "الساحة" (text feed), the weekly challenge, milestone cards =================
+  let view = (location.hash === '#saha') ? 'comm' : 'learn', feedNext = null;
+  const seenGet = () => { try { return +localStorage.getItem('feedSeen') || 0; } catch (e) { return 0; } };
+  const seenSet = id => { try { localStorage.setItem('feedSeen', String(id)); } catch (e) {} };
+  function commDot() { $('commDot').hidden = !(data.feed_latest > seenGet()) || view === 'comm'; }
+  document.querySelectorAll('#viewSw button').forEach(b => b.onclick = () => { view = b.dataset.v; try { history.replaceState(null, '', view === 'comm' ? '#saha' : location.pathname); } catch (e) {} render(); window.scrollTo({ top: 0 }); });
+  function showView(v) {
+    document.querySelectorAll('#viewSw button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    $('paidView').hidden = v !== 'learn';
+    $('commView').hidden = v !== 'comm';
+    $('mtnBox').hidden = true;
+    if (v === 'comm') { $('accentBox').hidden = true; $('fbNote').hidden = true; loadFeed(); }
+  }
+  const ago = iso => {
+    const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
+    if (s < 60) return 'هسه';
+    if (s < 3600) return `قبل ${Math.floor(s / 60)} د`;
+    if (s < 86400) return `قبل ${Math.floor(s / 3600)} س`;
+    if (s < 7 * 86400) return `قبل ${Math.floor(s / 86400)} يوم`;
+    return new Date(iso).toLocaleDateString('ar-IQ-u-nu-latn', { day: 'numeric', month: 'long' });
+  };
+  function compose(banned) {
+    const box = $('compose');
+    if (banned) { box.innerHTML = '<p class="muted" style="margin:0">النشر موقوف لحسابك. تكدر تقرا وتصفّق، وإذا عندك سؤال كلّمنا على واتساب.</p>'; return; }
+    box.innerHTML = `<label for="postText" class="small muted">اكتب سؤال، فكرة، أو شي تعلمته اليوم. جرّب تكتب بالإنكليزي 😉</label>
+      <textarea class="input" id="postText" maxlength="500" placeholder="Today I learned…"></textarea>
+      <div class="compose-f"><span class="small muted" id="postN">0 / 500</span><button type="button" class="btn y" id="postGo">انشر</button></div>
+      <div class="err small" id="postErr" style="min-height:0"></div>`;
+    $('postText').oninput = () => { $('postN').textContent = $('postText').value.length + ' / 500'; };
+    $('postGo').onclick = async () => {
+      const text = $('postText').value.trim(); if (!text) { $('postErr').textContent = 'اكتب شي أول.'; return; }
+      $('postGo').disabled = true; $('postErr').textContent = '';
+      try { const r = await call('/api/feed', { method: 'POST', json: { text }, token }); $('postText').value = ''; $('postN').textContent = '0 / 500';
+        const el = postEl(r.post), end = $('feed').querySelector('.pin-end'); if (end) end.after(el); else $('feed').prepend(el); toast('✅ انتشر'); }
+      catch (x) { $('postErr').textContent = x.message; }
+      finally { $('postGo').disabled = false; }
+    };
+  }
+  async function loadFeed(more) {
+    let r; try { r = await call('/api/feed' + (more && feedNext ? '?before=' + feedNext : ''), { token }); }
+    catch (x) { $('feed').innerHTML = `<div class="card pad muted">${esc(x.message)}</div>`; return; }
+    feedNext = r.next; $('feedMore').hidden = !r.next;
+    if (!more) {
+      compose(r.me.banned);
+      renderChallenge($('commChg'), r.challenge);
+      $('feed').innerHTML = '';
+      r.pinned.filter(p => !(r.challenge && p.kind === 'challenge')).forEach(p => $('feed').appendChild(postEl(p)));   // the card above already shows it
+      const end = document.createElement('i'); end.className = 'pin-end'; end.hidden = true; $('feed').appendChild(end);
+      const top = Math.max(0, ...r.posts.map(p => p.id), ...r.pinned.map(p => p.id));
+      if (top > seenGet()) seenSet(top); data.feed_latest = Math.max(data.feed_latest || 0, top); commDot();
+      if (!r.posts.length && !r.pinned.length) $('feed').insertAdjacentHTML('beforeend', '<div class="card pad muted">بعد ماكو منشورات. كون أول واحد يكتب 👋</div>');
+    }
+    r.posts.forEach(p => $('feed').appendChild(postEl(p)));
+  }
+  $('feedMore').onclick = () => loadFeed(true);
+  function head(p) {
+    return `<div class="post-h"><b>${esc(p.author.name)}</b>${p.author.staff ? '<span class="post-badge">الفريق</span>' : ''}${p.pinned ? '<span>📌</span>' : ''}<span class="tm">${ago(p.at)}</span></div>
+      <div class="post-t" dir="auto">${esc(p.text)}</div>`;
+  }
+  function wireActs(el, p) {
+    const clap = el.querySelector(':scope > .post-a .clap');
+    clap.onclick = async () => {
+      try { const r = await call(`/api/feed/${p.id}/clap`, { method: 'POST', token }); clap.setAttribute('aria-pressed', String(r.clapped)); clap.querySelector('span').textContent = r.claps || ''; }
+      catch (x) { toast(x.message); }
+    };
+    const more = el.querySelector(':scope > .post-a .more'), menu = el.querySelector(':scope > .post-menu');
+    if (more) more.onclick = () => { menu.hidden = !menu.hidden; };
+    if (menu) menu.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = b.dataset.a === 'delete' ? 'متأكد؟ احذف' : 'متأكد؟ بلّغ'; return; }
+      try {
+        await call(`/api/feed/${p.id}/${b.dataset.a}`, { method: 'POST', token });
+        if (b.dataset.a === 'delete') el.remove(); else { menu.innerHTML = '<span class="small muted">✅ وصل البلاغ للفريق. شكراً.</span>'; }
+      } catch (x) { toast(x.message); }
+    });
+  }
+  function acts(p, reply) {
+    const menu = p.author.staff ? '' : (p.mine ? '<button type="button" class="btn ghost sm" data-a="delete">احذف</button>' : '<button type="button" class="btn ghost sm" data-a="report">بلّغ عن هذا</button>');
+    return `<div class="post-a"><button type="button" class="pa clap" aria-pressed="${p.clapped}" aria-label="صفّق">👏 <span>${p.claps || ''}</span></button>
+      ${reply ? '' : `<button type="button" class="pa rp" aria-expanded="false">💬 <span>${p.replies_n || ''}</span> رد</button>`}
+      ${menu ? '<button type="button" class="pa more" aria-label="خيارات">⋯</button>' : ''}</div>
+      ${menu ? `<div class="post-menu" hidden>${menu}</div>` : ''}`;
+  }
+  function repEl(p) {
+    const el = document.createElement('div'); el.className = 'rep';
+    el.innerHTML = head(p) + acts(p, true); wireActs(el, p); return el;
+  }
+  function postEl(p) {
+    const el = document.createElement('article'); el.className = 'card post' + (p.pinned ? ' pin' : '');
+    el.innerHTML = head(p) + acts(p, false) + `<div class="reps" hidden></div>`;
+    wireActs(el, p);
+    const reps = el.querySelector('.reps'), rp = el.querySelector('.rp');
+    const fill = () => {
+      reps.innerHTML = ''; (p.replies || []).forEach(x => reps.appendChild(repEl(x)));
+      const f = document.createElement('div'); f.className = 'rep-f';
+      f.innerHTML = `<input class="input" maxlength="300" placeholder="اكتب رد…" aria-label="اكتب رد"><button type="button" class="btn sm">رد</button>`;
+      reps.appendChild(f);
+      const inp = f.querySelector('input'), go = f.querySelector('button');
+      const send = async () => {
+        const text = inp.value.trim(); if (!text) return;
+        go.disabled = true;
+        try { const r = await call('/api/feed', { method: 'POST', json: { text, parent_id: p.id }, token }); inp.value = '';
+          (p.replies = p.replies || []).push(r.post); p.replies_n++; rp.querySelector('span').textContent = p.replies_n; f.before(repEl(r.post)); }
+        catch (x) { toast(x.message); } finally { go.disabled = false; }
+      };
+      go.onclick = send; inp.onkeydown = e => { if (e.key === 'Enter') send(); };
+    };
+    rp.onclick = () => { const open = reps.hidden; reps.hidden = !open; rp.setAttribute('aria-expanded', String(open)); if (open) { fill(); reps.querySelector('input').focus(); } };
+    if ((p.replies || []).length && p.replies.length <= 2 && !p.pinned) { reps.hidden = false; rp.setAttribute('aria-expanded', 'true'); fill(); }
+    return el;
+  }
+
+  // ---- the weekly challenge: one voice answer, heard by the team only ----
+  function renderChallenge(box, ch) {
+    ch = ch === undefined ? data.challenge : ch;
+    box.hidden = !ch; if (!ch) { box.innerHTML = ''; return; }
+    const ends = new Date(ch.ends_on + 'T23:59:00').toLocaleDateString('ar-IQ-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
+    box.innerHTML = `<div class="chg-h"><b>🎙️ تحدي الأسبوع</b><span class="small muted">لحد ${ends}</span></div>
+      <div class="chg-q" dir="auto">${esc(ch.title)}</div>
+      ${ch.prompt ? `<p class="chg-p" dir="auto">${esc(ch.prompt)}</p>` : ''}
+      ${ch.winner ? '<p style="margin:0"><b>🏆 جوابك من أحلى الأجوبة! عاشت إيدك.</b></p>' : ''}
+      ${ch.answered ? `<div class="stack" style="gap:6px"><span class="small">✅ وصل تسجيلك للفريق</span><audio controls preload="none" src="${fileUrl(ch.audio, token)}"></audio>
+        <button type="button" class="btn ghost sm chg-again" style="align-self:flex-start">سجّل من جديد</button></div>` : ''}
+      <div class="chg-rec" ${ch.answered ? 'hidden' : ''}></div>
+      <p class="small muted" style="margin:0">تسجيلك يوصل للفريق بس. أحلى الأجوبة نعلن أسماء أصحابها بالساحة.</p>`;
+    recorder(box.querySelector('.chg-rec'), { sendLabel: 'أرسل جوابي', maxSec: 120, onSend: async (blob, name) => {
+      const fd = new FormData(); fd.append('id', ch.id); fd.append('audio', blob, name);
+      const r = await call('/api/challenge', { method: 'POST', form: fd, token });
+      data.challenge = r.challenge; toast('✅ وصل جوابك'); renderChallenge(box, r.challenge);
+    } });
+    const again = box.querySelector('.chg-again'); if (again) again.onclick = () => { box.querySelector('.chg-rec').hidden = false; again.hidden = true; };
+  }
+
+  // ---- milestone cards: day 30, 60, 100 → a story-size picture to share ----
+  const msSeen = d => { try { return localStorage.getItem('msSeen' + d) === '1'; } catch (e) { return false; } };
+  function renderMilestone() {
+    const m = data.milestone, box = $('msBox');
+    box.hidden = !m || msSeen(m.day); if (box.hidden) return;
+    box.innerHTML = `<div class="ms-n">${m.day}</div><div style="flex:1;min-width:0"><b>${m.day >= 100 ? 'خلّصت 100 يوم! 🎉' : `وصلت يوم ${m.day}! 🎉`}</b>
+      <button type="button" class="btn sm" id="msGo" style="margin-top:6px">سوّي بطاقتك وشاركها</button></div>
+      <button type="button" class="ms-x" id="msX" aria-label="سكّر">✕</button>`;
+    $('msX').onclick = () => { try { localStorage.setItem('msSeen' + m.day, '1'); } catch (e) {} box.hidden = true; };
+    $('msGo').onclick = () => shareCard(m);
+  }
+  async function drawCard(m) {
+    try { await document.fonts.ready; } catch (e) {}
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+    const g = c.getContext('2d'), D = "'Cairo','IBM Plex Sans Arabic',Tahoma,sans-serif";
+    g.fillStyle = '#FFC800'; g.fillRect(0, 0, 1080, 1920);
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.arc(980, 260, 420, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0B0B0B'; g.fillRect(0, 1640, 1080, 280);
+    g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#0B0B0B';
+    g.font = `800 64px ${D}`; g.fillText(m.day >= 100 ? 'خلّصت الكورس!' : 'وصلت يوم', 540, 520);
+    g.font = `900 420px ${D}`; g.fillText(String(m.day), 540, 930);
+    g.font = `700 60px ${D}`; g.fillText('من رحلتي بالإنكليزي', 540, 1060);
+    g.font = `800 92px ${D}`; g.fillText(m.name, 540, 1220);
+    g.font = `600 50px ${D}`; g.fillText(`🎬 ${m.lectures} محاضرة    🎙️ ${m.homework} تسجيل`, 540, 1380);
+    g.fillStyle = '#FFC800'; g.font = `800 64px ${D}`; g.direction = 'ltr'; g.fillText('Speak 360', 540, 1770);
+    g.fillStyle = '#FFFFFF'; g.font = `500 38px ${D}`; g.fillText('mustafasalah.net', 540, 1840);
+    return new Promise(res => c.toBlob(res, 'image/png'));
+  }
+  async function shareCard(m) {
+    const blob = await drawCard(m); if (!blob) return toast('ما كدرنا نسوي البطاقة');
+    const file = new File([blob], `speak360-day-${m.day}.png`, { type: 'image/png' }), url = URL.createObjectURL(blob);
+    const ov = document.createElement('div'); ov.className = 'shot';
+    ov.innerHTML = `<div class="shot-in"><img src="${url}" alt="بطاقة يوم ${m.day}"><button type="button" class="btn y" id="shShare">شاركها</button>
+      <a class="btn ghost" href="${url}" download="${file.name}">احفظ الصورة</a><button type="button" class="logout-link" id="shX">سكّر</button></div>`;
+    document.body.appendChild(ov);
+    const close = () => { ov.remove(); URL.revokeObjectURL(url); };
+    ov.onclick = e => { if (e.target === ov) close(); };
+    $('shX').onclick = close;
+    const can = navigator.canShare && navigator.canShare({ files: [file] });
+    $('shShare').hidden = !can;
+    $('shShare').onclick = async () => { try { await navigator.share({ files: [file], text: `وصلت يوم ${m.day} بكورس Speak 360 💪` }); } catch (e) {} };
   }
 
   function renderToday() {
