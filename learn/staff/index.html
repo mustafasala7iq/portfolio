@@ -85,6 +85,7 @@ tr:last-child td{border-bottom:0}
   </form>
   <nav class="tabs" role="tablist">
     <button role="tab" data-t="hw" aria-selected="true">الواجبات<span class="n" id="nHw">0</span></button>
+    <button role="tab" data-t="msg">الرسائل<span class="n" id="nMsg">0</span></button>
     <button role="tab" data-t="st">الطلاب</button>
     <button role="tab" data-t="leads">المسجلين والحجوزات</button>
     <button role="tab" data-t="lvl">اختبار المستوى</button>
@@ -95,8 +96,8 @@ tr:last-child td{border-bottom:0}
   </nav>
 
   <section id="t-hw">
-    <div class="hd" style="margin-bottom:12px"><h2 style="font-size:1.15rem">الواجبات</h2>
-      <div class="seg"><button data-s="pending" aria-pressed="true">تنتظر التصحيح</button><button data-s="all" aria-pressed="false">الكل</button><button data-s="trial" aria-pressed="false">الدرس المجاني</button></div></div>
+    <div class="hd" style="margin-bottom:12px"><h2 style="font-size:1.15rem" id="hwHead">الواجبات</h2>
+      <div class="seg"><button data-s="pending" aria-pressed="true" id="segPending">تنتظر التصحيح</button><button data-s="all" aria-pressed="false">الكل</button><button data-s="trial" aria-pressed="false">الدرس المجاني</button></div></div>
     <div class="card pad stack bulk" id="bulk" hidden>
       <div class="hd" style="gap:10px;flex-wrap:wrap"><label class="rcv"><input type="checkbox" id="bulkAll"> حدد الكل</label><span class="muted small" id="bulkN"></span></div>
       <div class="field"><label for="bulkText">رد واحد للواجبات اللي حددتها (إذا سمعتهن وكلهن زينات). <span class="en">{name}</span> = اسم الطالب الأول</label>
@@ -243,26 +244,34 @@ tr:last-child td{border-bottom:0}
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => openTab(b.dataset.t));
   function openTab(t) {
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
-    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay', 'gu'].forEach(x => { $('t-' + x).hidden = x !== t; });
-    if (t !== 'hw') $('bulkFab').hidden = true;
-    ({ hw: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay, gu: loadGu })[t]();
+    const sec = t === 'msg' ? 'hw' : t;                  // messages use the homework list, filtered to the students' messages
+    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay', 'gu'].forEach(x => { $('t-' + x).hidden = x !== sec; });
+    if (sec !== 'hw') $('bulkFab').hidden = true;
+    if (sec === 'hw') {
+      hwKind = t === 'msg' ? 'notes' : 'hw';
+      $('hwHead').textContent = t === 'msg' ? 'رسائل الطلاب' : 'الواجبات';
+      $('segPending').textContent = t === 'msg' ? 'تنتظر رد' : 'تنتظر التصحيح';
+    }
+    ({ hw: loadHw, msg: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay, gu: loadGu })[t]();
   }
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
     hwStatus = b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadHw();
   });
 
   // ---------- homework ----------
-  const hwPg = pg(); let hwWas = null;
+  const hwPg = pg(); let hwWas = null, hwKind = 'hw';
+  function hwBadges(w) { if (!w) return; $('nHw').textContent = w.hw; $('nMsg').textContent = w.notes; $('nMsg').hidden = !w.notes; }
   async function loadHw() {
-    if (hwWas !== hwStatus) { hwPg.reset(); hwWas = hwStatus; }
-    const q = (hwStatus === 'trial' ? 'status=all&trial=1' : 'status=' + hwStatus) + (hwPg.cur ? '&cursor=' + encodeURIComponent(hwPg.cur) : '');
+    if (hwWas !== hwStatus + hwKind) { hwPg.reset(); hwWas = hwStatus + hwKind; }
+    const q = (hwStatus === 'trial' ? 'status=all&trial=1' : 'status=' + hwStatus) + '&kind=' + hwKind + (hwPg.cur ? '&cursor=' + encodeURIComponent(hwPg.cur) : '');
     let r; try { r = await call('/api/staff/submissions?' + q, { token }); } catch (x) { return out(x); }
-    if (hwStatus === 'pending') $('nHw').textContent = r.total;
+    hwBadges(r.waiting);
     pager('hwPager', hwPg, r, loadHw);
     const box = $('hwList'); box.innerHTML = '';
-    $('bulk').hidden = hwStatus !== 'pending' || !r.submissions.length;
+    $('bulk').hidden = hwKind !== 'hw' || hwStatus !== 'pending' || !r.submissions.length;   // the group reply is for recordings
     $('bulkAll').checked = false; bulkPaint();
-    if (!r.submissions.length) { box.innerHTML = `<div class="card pad muted">${hwStatus === 'pending' ? '👏 ماكو واجبات تنتظر التصحيح.' : 'ماكو واجبات بعد.'}</div>`; return; }
+    const msg = hwKind === 'notes';
+    if (!r.submissions.length) { box.innerHTML = `<div class="card pad muted">${hwStatus === 'pending' ? (msg ? '👏 ماكو رسائل تنتظر رد.' : '👏 ماكو واجبات تنتظر التصحيح.') : (msg ? 'ماكو رسائل بعد.' : 'ماكو واجبات بعد.')}</div>`; return; }
     r.submissions.forEach(s => box.appendChild(hwCard(s)));
     box.querySelectorAll('.pick input').forEach(i => i.onchange = bulkPaint); bulkPaint();
   }
@@ -293,26 +302,27 @@ tr:last-child td{border-bottom:0}
     const wa = 'https://wa.me/' + s.student.phone;
     el.innerHTML = `<div class="hd"><h3>${s.trial ? '<span class="pill wait">🎁 مجاني</span> ' : ''}${esc(s.student.name)} <a class="muted small en" href="${wa}" target="_blank" rel="noopener">+${esc(s.student.phone)}</a></h3><span class="muted small">${when(s.created_at)}</span></div>
       <div class="muted small en" dir="ltr" style="text-align:right">${esc(s.title)} · <b style="white-space:nowrap">${esc(s.hw_key)}</b> · Day ${s.day}</div>
-      ${!s.feedback && hwStatus === 'pending' ? `<label class="pick"><input type="checkbox" data-id="${s.id}"> حدد للرد الجماعي</label>` : ''}
+      ${!s.feedback && hwStatus === 'pending' && hwKind === 'hw' ? `<label class="pick"><input type="checkbox" data-id="${s.id}"> حدد للرد الجماعي</label>` : ''}
       ${s.note ? `<div class="msg">💬 ${esc(s.note)}</div>` : ''}
       ${s.audio ? `<audio controls preload="none" src="${esc(fileUrl(s.audio, token))}"></audio>` : ''}
       ${s.link ? `<a class="btn ghost sm" href="${esc(s.link)}" target="_blank" rel="noopener">🎥 افتح فيديو التحدي</a>` : ''}
       ${s.feedback ? `<div class="pill ok">✅ ${s.note ? 'ردّ عليه' : 'صحّحه'} ${esc(s.feedback.by)} · ${when(s.feedback.at)}</div>${s.feedback.text ? `<div class="msg">${esc(s.feedback.text)}</div>` : ''}` : ''}
       <div class="fb-area stack" ${s.feedback ? 'hidden' : ''}>
-        <div class="field"><label>${s.note ? 'ردّك على الطالب (كتابة، أو سجّل فويس، أو الاثنين)' : 'تصحيحك (كتابة، أو سجّل فويس، أو الاثنين)'}</label><textarea class="input fb-text" placeholder="مثلاً: ممتاز 👏 بس انتبه لنطق th بـ three"></textarea></div>
+        <div class="field"><label>${s.note ? 'ردّك على الطالب (كتابة، أو سجّل فويس، أو الاثنين)' : 'تصحيحك (كتابة، أو سجّل فويس، أو الاثنين)'}</label><textarea class="input fb-text" placeholder="${s.hw_key === 'NOTE' ? 'اكتب ردّك على سؤاله أو ملاحظته' : 'مثلاً: ممتاز 👏 بس انتبه لنطق th بـ three'}"></textarea></div>
         <div class="fb-rec"></div>
-        <button type="button" class="btn y fb-send-text">أرسل التصحيح</button>
+        <button type="button" class="btn y fb-send-text">${s.hw_key === 'NOTE' ? 'أرسل الرد' : 'أرسل التصحيح'}</button>
       </div>
       ${s.feedback ? '<button type="button" class="btn ghost sm fb-edit">✏️ صحّح مرة ثانية</button>' : ''}`;
     const send = async (blob, name) => {
       const fd = new FormData(); fd.append('id', s.id); fd.append('text', el.querySelector('.fb-text').value);
       if (blob) fd.append('audio', blob, name);
       await call('/api/staff/feedback', { method: 'POST', form: fd, token });
-      toast('✅ وصل التصحيح للطالب');
-      if (hwStatus === 'pending') { el.remove(); $('nHw').textContent = Math.max(0, (+$('nHw').textContent || 1) - 1); if (!$('hwList').children.length) loadHw(); }
+      toast(hwKind === 'notes' ? '✅ وصل ردّك للطالب' : '✅ وصل التصحيح للطالب');
+      const badge = $(hwKind === 'notes' ? 'nMsg' : 'nHw');
+      if (hwStatus === 'pending') { el.remove(); if (!s.trial) badge.textContent = Math.max(0, (+badge.textContent || 1) - 1); if (!$('hwList').children.length) loadHw(); }
       else loadHw();
     };
-    recorder(el.querySelector('.fb-rec'), { sendLabel: 'أرسل الفويس والتصحيح', onSend: send,
+    recorder(el.querySelector('.fb-rec'), { sendLabel: s.hw_key === 'NOTE' ? 'أرسل الفويس والرد' : 'أرسل الفويس والتصحيح', onSend: send,
       onState: st => { el.querySelector('.fb-send-text').hidden = st === 'review'; } });
     el.querySelector('.fb-send-text').onclick = async () => {
       if (!el.querySelector('.fb-text').value.trim()) { toast('اكتب التصحيح، أو سجّل فويس واضغط "أرسل الفويس"'); return; }
