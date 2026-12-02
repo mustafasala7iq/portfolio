@@ -94,6 +94,7 @@ tr:last-child td{border-bottom:0}
     <button role="tab" data-t="pay" id="tabPay" hidden>المدفوعات<span class="n" id="nPay" hidden>0</span></button>
     <button role="tab" data-t="feed">الساحة<span class="n" id="nFeed" hidden>0</span></button>
     <button role="tab" data-t="chg">تحدي الأسبوع</button>
+    <button role="tab" data-t="fb" id="tabFb" hidden>الآراء</button>
     <button role="tab" data-t="gu" id="tabGu" hidden>الضمان<span class="n" id="nGu" hidden>0</span></button>
   </nav>
 
@@ -213,6 +214,14 @@ tr:last-child td{border-bottom:0}
     <div class="card pad stack" id="chDetail" hidden></div>
   </section>
 
+  <section id="t-fb" hidden class="stack">
+    <div class="hd"><h2 style="font-size:1.15rem" id="fbHead">آراء الطلاب</h2><span class="muted small" id="fbCount"></span></div>
+    <div class="grid-sum" id="fbSum" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><input class="input" id="fbQ" placeholder="ابحث بالاسم أو الرقم أو الكلام" style="flex:1;min-width:200px">
+      <select class="input" id="fbF" style="width:auto"><option value="">كل الآراء</option><option value="low">الزعلانين (3 نجوم أو أقل)</option><option value="share">يقبلون ننشر رأيهم</option></select></div>
+    <div class="stack" id="fbList"></div>
+  </section>
+
   <section id="t-gu" hidden class="stack">
     <div class="hd"><h2 style="font-size:1.15rem">ضمان استرجاع المبلغ</h2><span class="muted small" id="guRule"></span></div>
     <div class="card pad" id="guSum"></div>
@@ -271,14 +280,14 @@ tr:last-child td{border-bottom:0}
   function openTab(t) {
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
     const sec = t === 'msg' ? 'hw' : t;                  // messages use the homework list, filtered to the students' messages
-    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay', 'gu', 'feed', 'chg'].forEach(x => { $('t-' + x).hidden = x !== sec; });
+    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay', 'gu', 'feed', 'chg', 'fb'].forEach(x => { $('t-' + x).hidden = x !== sec; });
     if (sec !== 'hw') $('bulkFab').hidden = true;
     if (sec === 'hw') {
       hwKind = t === 'msg' ? 'notes' : 'hw';
       $('hwHead').textContent = t === 'msg' ? 'رسائل الطلاب' : 'الواجبات';
       $('segPending').textContent = t === 'msg' ? 'تنتظر رد' : 'تنتظر التصحيح';
     }
-    ({ hw: loadHw, msg: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay, gu: loadGu, feed: loadFeed, chg: loadChg })[t]();
+    ({ hw: loadHw, msg: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay, gu: loadGu, feed: loadFeed, chg: loadChg, fb: loadFb })[t]();
   }
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
     hwStatus = b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadHw();
@@ -908,7 +917,48 @@ tr:last-child td{border-bottom:0}
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function start() { show('app'); $('who').textContent = me || ''; openTab('hw'); payProbe(); guProbe(); feedProbe(); }
+  // ---------- الآراء: the students' feedback forms (admin) ----------
+  let fbData = null;
+  async function fbProbe() { try { await call('/api/staff/feedback', { token }); $('tabFb').hidden = false; } catch (x) { $('tabFb').hidden = true; } }
+  async function loadFb() {
+    try { fbData = await call('/api/staff/feedback', { token }); } catch (x) { return out(x); }
+    const sm = fbData.summary, qs = fbData.survey.questions;
+    $('fbHead').textContent = fbData.survey.title; $('fbCount').textContent = `${sm.n} طالب جاوب`;
+    const bar = (label, n, max) => `<div style="display:flex;gap:8px;align-items:center;font-size:.9rem"><span style="min-width:74px">${esc(label)}</span>
+      <span style="flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${max ? Math.round(100 * n / max) : 0}%;background:var(--black)"></i></span><b class="num" style="min-width:24px;text-align:end">${n}</b></div>`;
+    $('fbSum').innerHTML = sm.questions.filter(q => q.kind !== 'text').map(q => {
+      const c = q.counts || {}, mx = Math.max(1, ...Object.values(c));
+      const head = q.kind === 'stars' ? `<b style="font-size:1.6rem">${q.avg ?? '–'}</b> <span class="muted">من 5</span>`
+        : q.kind === 'nps' ? `<b style="font-size:1.6rem">${q.nps ?? '–'}</b> <span class="muted">NPS · المعدل ${q.avg ?? '–'}</span>` : '';
+      const rows = q.kind === 'nps' ? [['9–10 ينصح', [9, 10]], ['7–8 محايد', [7, 8]], ['0–6 ما ينصح', [0, 1, 2, 3, 4, 5, 6]]].map(([l, ks]) => [l, ks.reduce((a, k) => a + (c[k] || 0), 0)])
+        : q.kind === 'stars' ? [5, 4, 3, 2, 1].map(k => ['⭐'.repeat(k), c[k] || 0]) : Object.entries(c);
+      const m2 = Math.max(1, ...rows.map(r => r[1]));
+      return `<div class="card pad stack" style="gap:8px"><div class="muted small">${esc(q.q)}</div>${head}${rows.map(([l, n]) => bar(l, n, m2)).join('')}</div>`;
+    }).join('');
+    paintFb();
+  }
+  function paintFb() {
+    if (!fbData) return;
+    const qs = fbData.survey.questions, term = $('fbQ').value.trim(), f = $('fbF').value;
+    const list = fbData.responses.filter(r => {
+      if (f === 'low' && !(r.answers.rating <= 3)) return false;
+      if (f === 'share' && r.answers.share !== 'أي') return false;
+      return !term || (r.name + ' ' + r.phone + ' ' + Object.values(r.answers).join(' ')).includes(term);
+    });
+    $('fbList').innerHTML = list.map(r => {
+      const a = r.answers, low = a.rating <= 2 || a.nps <= 4;
+      const chips = qs.filter(q => q.kind !== 'text' && a[q.id] !== undefined && q.id !== 'rating').map(q => `<span class="pill">${esc(q.q.replace(/[:؟?]$/, ''))}: <b>${esc(String(a[q.id]))}</b></span>`).join(' ');
+      const texts = qs.filter(q => q.kind === 'text' && a[q.id]).map(q => `<div><div class="muted small">${esc(q.q)}</div><div dir="auto" style="white-space:pre-wrap">${esc(a[q.id])}</div></div>`).join('');
+      const msg = `هلا ${r.name.split(' ')[0]}، شكراً على رأيك بكورس Speak 360. حبّينا نسمع منك أكثر حتى نصلّح اللي ما عجبك.`;
+      return `<article class="card pad stack" style="gap:8px${low ? ';border:2px solid var(--red)' : ''}">
+        <div class="hd"><div><b>${esc(r.name)}</b> <span style="letter-spacing:1px">${'⭐'.repeat(a.rating || 0)}</span></div><span class="muted small">${when(r.at)}</span></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">${chips}</div>${texts}
+        <div class="row" style="gap:8px"><span class="muted small en">+${esc(r.phone)}</span><a class="btn sm ${low ? 'y' : 'ghost'}" target="_blank" rel="noopener" href="https://wa.me/${esc(r.phone)}?text=${encodeURIComponent(msg)}">واتساب</a></div></article>`;
+    }).join('') || '<div class="card pad muted">ماكو آراء بعد.</div>';
+  }
+  $('fbQ').oninput = paintFb; $('fbF').onchange = paintFb;
+
+  function start() { show('app'); $('who').textContent = me || ''; openTab('hw'); payProbe(); guProbe(); feedProbe(); fbProbe(); }
   if (token) start(); else show('login');
 })();
 </script>
