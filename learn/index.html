@@ -211,6 +211,21 @@ section+section{margin-top:26px}
 .terms ol{margin:0;padding:0 22px 0 0;display:flex;flex-direction:column;gap:8px}
 .terms li{line-height:1.65}
 .terms .btn{width:100%}
+.sv{padding:20px 18px;display:flex;flex-direction:column;gap:18px;border:2px solid var(--black);box-shadow:0 4px 0 var(--black)}
+.sv h2{margin:0;font:800 1.25rem/1.4 var(--font-display)}
+.sv fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sv legend{font:700 1rem/1.5 var(--font-body);padding:0;margin-bottom:8px}
+.sv legend .req{color:var(--red)}
+.sv-opts{display:flex;flex-wrap:wrap;gap:8px}
+.sv-opts button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;min-width:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);
+  display:inline-flex;align-items:center;justify-content:center;font:700 1rem/1 var(--font-body);background:var(--card)}
+.sv-opts button[aria-pressed="true"]{border-color:var(--black);background:var(--yellow)}
+.sv-opts button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.sv-stars button{font-size:1.5rem;padding:6px 8px;border-color:transparent;background:none;filter:grayscale(1);opacity:.45}
+.sv-stars button.on{filter:none;opacity:1;background:none}
+.sv-nps button{min-width:40px;padding:8px 0;flex:1 0 40px}
+.sv-ends{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.sv textarea{min-height:76px;resize:vertical;unicode-bidi:plaintext}
 .miss-line{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--yellow-wash);color:var(--ink-2);font:600 1rem/1.5 var(--font-body)}
 .miss-line .go{margin-inline-start:auto;font-weight:800}
 .logout-link{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin:36px auto 0;min-height:44px;padding:10px 16px;color:var(--muted);font:600 1rem/1.5 var(--font-body);text-decoration:underline;text-underline-offset:4px}
@@ -337,6 +352,7 @@ section+section{margin-top:26px}
     <div id="paidView" hidden>
       <div class="card intro-top" id="introTop" hidden></div>
       <div class="card terms" id="termsBox" hidden></div>
+      <div class="card sv" id="svBox" hidden></div>
       <div class="today2 card" id="today"></div>
       <button type="button" class="resume" id="resume" hidden></button>
       <button type="button" class="miss-line" id="missLine" hidden></button>
@@ -738,7 +754,7 @@ section+section{margin-top:26px}
     $('heroTag').textContent = d.finished ? 'خلصت الكورس! 🎉 تكدر ترجع لأي درس بأي وقت.'
       : `اليوم ${d.day} من ${d.total}${ch ? ' · ' + ch.ar : ''}`;
     renderJourney();
-    if (renderTerms()) return;
+    if (renderTerms() || renderSurvey()) return;
     renderToday();
     renderLists();
     $('mtnBox').hidden = true;
@@ -818,6 +834,46 @@ section+section{margin-top:26px}
   }
 
   // ---- today: one small card: what opened today, its tasks, one button ----
+  // ---- feedback forms (e.g. after the first week): must be answered once before going on ----
+  function renderSurvey() {
+    const sv = data.survey, box = $('svBox'), rest = [...$('paidView').children].filter(e => e !== box && e.id !== 'termsBox');
+    box.hidden = !sv;
+    if (sv) $('accentBox').hidden = true;
+    rest.forEach(e => { if (sv) { if (e.dataset.svHid === undefined) e.dataset.svHid = e.hidden ? '1' : ''; e.hidden = true; } else if (e.dataset.svHid !== undefined) { e.hidden = e.dataset.svHid === '1'; delete e.dataset.svHid; } });
+    if (!sv) { box.innerHTML = ''; return false; }
+    const ans = {};
+    const field = q => {
+      const req = q.required ? ' <span class="req" aria-hidden="true">*</span>' : '';
+      if (q.kind === 'text') return `<fieldset><legend>${esc(q.q)}${req}</legend><textarea class="input" data-q="${q.id}" maxlength="${q.max || 600}" dir="auto" aria-label="${esc(q.q)}"></textarea></fieldset>`;
+      const opts = q.kind === 'stars' ? [1, 2, 3, 4, 5] : q.kind === 'nps' ? [...Array(11).keys()] : q.options;
+      const lab = v => q.kind === 'stars' ? '⭐' : esc(String(v));
+      return `<fieldset><legend>${esc(q.q)}${req}</legend><div class="sv-opts ${q.kind === 'stars' ? 'sv-stars' : q.kind === 'nps' ? 'sv-nps' : ''}" data-q="${q.id}" role="group">
+        ${opts.map(v => `<button type="button" data-v="${esc(String(v))}" aria-pressed="false" aria-label="${q.kind === 'stars' ? v + ' من 5' : esc(String(v))}">${lab(v)}</button>`).join('')}</div>
+        ${q.kind === 'nps' ? '<div class="sv-ends"><span>ما أنصح أبد</span><span>أنصح أكيد</span></div>' : ''}</fieldset>`;
+    };
+    box.innerHTML = `<h2>${esc(sv.title)}</h2><p style="margin:0">${esc(sv.intro)}</p>${sv.questions.map(field).join('')}
+      <button type="button" class="btn y" id="svGo">أرسل رأيي</button><div class="err small" id="svErr" role="alert" style="min-height:0"></div>`;
+    box.querySelectorAll('.sv-opts').forEach(g => {
+      const q = sv.questions.find(x => x.id === g.dataset.q);
+      g.querySelectorAll('button').forEach(b => b.onclick = () => {
+        const v = q.kind === 'choice' ? b.dataset.v : +b.dataset.v; ans[q.id] = v;
+        g.querySelectorAll('button').forEach(x => {
+          x.setAttribute('aria-pressed', String(x === b));
+          if (q.kind === 'stars') x.classList.toggle('on', +x.dataset.v <= v);
+        });
+      });
+    });
+    $('svGo').onclick = async () => {
+      box.querySelectorAll('textarea[data-q]').forEach(t => { ans[t.dataset.q] = t.value.trim(); });
+      const miss = sv.questions.find(q => q.required && (ans[q.id] === undefined || ans[q.id] === '' || (q.kind === 'text' && ans[q.id].length < (q.min || 0))));
+      if (miss) { $('svErr').textContent = 'جاوب على: ' + miss.q; box.querySelector(`[data-q="${miss.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      $('svGo').disabled = true; $('svErr').textContent = '';
+      try { await call('/api/feedback', { method: 'POST', json: { survey: sv.key, answers: ans }, token }); data.survey = null; toast('🙏 شكراً على رأيك'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      catch (x) { $('svErr').textContent = x.message; $('svGo').disabled = false; }
+    };
+    return true;
+  }
+
   // ---- the course agreement: shown once at the start; the student agrees and the course opens ----
   function renderTerms() {
     const t = data.terms, box = $('termsBox'), rest = [...$('paidView').children].filter(e => e !== box);
