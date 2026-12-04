@@ -13,6 +13,7 @@
 <style>
 main .inner{padding-block:20px 60px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
+@media (min-width:700px){.tabs{flex-wrap:wrap;overflow:visible}}   /* PC: every tab visible, no sideways scrolling needed */
 .tabs button{flex:none;height:40px;padding:0 16px 2px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font:800 .95rem/1 var(--font-display)}
 .tabs button[aria-selected="true"]{background:var(--black);color:#fff;border-color:var(--black)}
 .tabs .n{display:inline-block;min-width:22px;margin-inline-start:6px;padding:2px 6px;border-radius:99px;background:var(--yellow);color:var(--black);font-size:.78rem}
@@ -41,7 +42,9 @@ tr:last-child td{border-bottom:0}
 .pay-ed{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .pay-ed .input{width:110px;min-height:38px;padding:4px 8px}
 .rcv{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-size:.9rem;white-space:nowrap}
-.rcv input{width:20px;height:20px;accent-color:var(--black);cursor:pointer}
+.rcv input{width:20px;height:20px;accent-color:var(--black);cursor:pointer;flex:none}
+.rcv.wrap{white-space:normal;align-items:flex-start;line-height:1.6}   /* long labels wrap instead of widening the page */
+.rcv.wrap input{margin-top:3px}
 .rcv input:disabled{cursor:default}
 .pend{color:var(--red);font-weight:700}
 .backup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -170,7 +173,7 @@ tr:last-child td{border-bottom:0}
       <div class="field"><label>الدفع</label>
         <div class="pay-opt" role="radiogroup"><label><input type="radio" name="payk" value="paid" checked> دفع</label><label><input type="radio" name="payk" value="free"> مجاني</label></div></div>
       <div class="field" id="amtF"><label for="amt">شكد دفع؟ (دينار)</label><input class="input en" id="amt" inputmode="numeric" placeholder="مثلاً 75000">
-        <label class="rcv" style="margin-top:6px"><input type="checkbox" id="rcvNew" checked> الحساب واصل (شيل الصح إذا الكاش ويا المندوب، وينحسب واصل أول ما الطالب يفعّل الكود)</label></div>
+        <label class="rcv wrap" style="margin-top:6px"><input type="checkbox" id="rcvNew" checked> <span>الحساب واصل. شيل الصح إذا الكاش ويا المندوب، والطلب يطلع بطلبات المندوب لحد ما تأشّر "وصل الحساب".</span></label></div>
       <button class="btn y">طلّع كود</button>
       <div id="newCode" class="stack" hidden>
         <div class="codebig" id="codeBig"></div>
