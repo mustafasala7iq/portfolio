@@ -320,6 +320,51 @@ section+section{margin-top:26px}
   padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));box-shadow:0 2px 0 var(--yellow)}
 .lesson-bar b{font:800 .95rem/1.3 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lesson iframe{flex:1;width:100%;border:0;background:var(--paper)}
+/* ---- simpler home (Dec 2026): one big button for today, the lists on their own screen, an app bar at the bottom ---- */
+.t3{padding:18px;display:flex;flex-direction:column;gap:14px;border:2px solid var(--black);box-shadow:0 4px 0 var(--black)}
+.t3-k{font:800 .95rem/1.4 var(--font-display);color:var(--gold)}
+.t3-t{font:900 1.3rem/1.35 var(--font-display);margin:2px 0 0;text-wrap:balance}
+.t3-t.en{direction:ltr;text-align:right;unicode-bidi:isolate}
+.t3-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.t3-steps li{display:flex;align-items:center;gap:10px;min-height:40px;font:600 1.02rem/1.4 var(--font-body);color:var(--ink-2)}
+.t3-steps li i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line-2);font:800 .85rem/1 var(--font-display);font-style:normal;color:var(--muted);background:var(--card)}
+.t3-steps li.ok{color:var(--muted)}
+.t3-steps li.ok i{background:var(--green);border-color:var(--green);color:#fff}
+.t3-steps li.ok span{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:rgba(0,0,0,.25)}
+.t3-go{width:100%;min-height:58px;font-size:1.15rem;border-radius:14px}
+.t3-next{color:var(--muted);font-size:.98rem;text-align:center}
+.t3.done{align-items:center;text-align:center;gap:8px;border-color:var(--green);box-shadow:0 4px 0 var(--green);background:linear-gradient(180deg,var(--green-soft),var(--card) 70%)}
+.t3-big{width:76px;height:76px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:2.4rem;margin-top:4px}
+.t3.done h2{font:900 1.5rem/1.35 var(--font-display);margin:4px 0 0}
+.t3.done .t3-next{font:700 1.05rem/1.5 var(--font-display);color:var(--ink-2)}
+.t3-again{all:unset;cursor:pointer;min-height:44px;padding:0 10px;font:700 .98rem/44px var(--font-display);color:var(--muted);text-decoration:underline;text-underline-offset:4px}
+.streak{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px 7px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.12);font:800 .98rem/1.2 var(--font-display)}
+.left-line{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:52px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--yellow-wash);border:1px solid #F2DE92;color:var(--ink);font:700 1rem/1.5 var(--font-display)}
+.left-line .go{margin-inline-start:auto;font-weight:900}
+#vApp[data-v="today"] #journey,#vApp[data-v="me"] #journey,#vApp[data-v="comm"] #journey{display:none}
+#paidView[data-v="today"] .lsec{display:none}
+#paidView[data-v="lessons"] > :not(.lsec){display:none!important}
+#vApp:not([data-v="today"]) #accentBox{display:none!important}
+.lsec-intro{margin:0 0 6px;color:var(--muted)}
+.bnav{position:fixed;inset:auto 0 0 0;z-index:40;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.06);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.bnav-in{display:flex;max-width:560px;margin:0 auto}
+.bnav button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;font:700 .8rem/1.2 var(--font-display);color:var(--muted);position:relative}
+.bnav button svg{width:24px;height:24px}
+.bnav button[aria-current="page"]{color:var(--black)}
+.bnav button[aria-current="page"]::before{content:"";position:absolute;top:2px;width:34px;height:4px;border-radius:9px;background:var(--yellow)}
+.bnav button:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+.bnav .dot{position:absolute;top:8px;inset-inline-start:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:var(--red)}
+body.has-nav main{padding-bottom:96px}
+body.in-lesson .bnav{display:none}
+body.has-nav #vApp > main > .inner > .logout-link{display:none}
+.me{padding:18px;display:flex;flex-direction:column;gap:14px}
+.me h2{margin:0;font:900 1.25rem/1.4 var(--font-display)}
+.me-rows{display:flex;flex-direction:column}
+.me-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 2px;border-top:1px solid var(--line);font:700 1rem/1.4 var(--font-display);color:var(--ink);text-decoration:none}
+.me-row:first-child{border-top:0}
+.me-row span.s{display:block;font:500 .9rem/1.4 var(--font-body);color:var(--muted)}
+.me-row .go{margin-inline-start:auto;color:var(--muted)}
+.me-row.out{color:var(--red)}
 </style>
   <!-- Meta Pixel -->
   <script>
@@ -381,6 +426,7 @@ section+section{margin-top:26px}
   <div class="hero" id="hero"><div class="inner">
     <h1 id="hello">أهلاً</h1>
     <div class="tag" id="heroTag"></div>
+    <div class="streak" id="streak" hidden></div>
     <div class="jr" id="journey" hidden></div>
     <div class="meta" id="heroMeta" hidden></div>
   </div></div>
@@ -411,6 +457,7 @@ section+section{margin-top:26px}
       <button type="button" class="miss-line" id="missLine" hidden></button>
 
       <section class="lsec" id="secLec">
+        <p class="lsec-intro small">كل محاضراتك وواجباتك هنا. ارجع لأي درس بأي وقت.</p>
         <div class="lsec-h"><h2>المحاضرات</h2><span class="muted" id="lecSum"></span></div>
         <div id="lecList"></div>
       </section>
@@ -438,9 +485,16 @@ section+section{margin-top:26px}
         </form>
       </details>
     </div>
+    <div id="meView" hidden><div class="card me" id="meBox"></div></div>
     <button type="button" class="logout-link" id="accentLink" hidden style="margin-top:28px"></button>
     <button type="button" class="logout-link" id="logout" style="margin-top:4px">تسجيل الخروج</button>
   </div></main>
+  <nav class="bnav" id="bnav" hidden aria-label="الأقسام"><div class="bnav-in">
+    <button type="button" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>اليوم</button>
+    <button type="button" data-v="lessons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 015.5 4H10a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 5.5A1.5 1.5 0 0018.5 4H14a2 2 0 00-2 2v14a2 2 0 012-2h6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>الدروس</button>
+    <button type="button" data-v="comm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-8l-4.5 3.5V16H5a1 1 0 01-1-1V6a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>الساحة<span class="dot" id="navDot" hidden></span></button>
+    <button type="button" data-v="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20c.9-3.6 4-5.5 7.5-5.5s6.6 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>حسابي</button>
+  </div></nav>
 </div>
 
 <div class="lesson" id="lesson" hidden>
@@ -461,6 +515,7 @@ section+section{margin-top:26px}
   let token = store.get('learn_token');
   let data = null;
 
+  $('today').after($('missLine'), $('resume'), $('accentBox'));   // under today's card: what's left from yesterday, then the voices question
   function show(v) { $('vLogin').hidden = v !== 'login'; $('vApp').hidden = v !== 'app'; $('dayChip').hidden = v !== 'app'; if (v !== 'app') document.body.classList.remove('has-nav'); }
   // small line icons (no emoji in the lists)
   const IC = {
@@ -470,11 +525,6 @@ section+section{margin-top:26px}
     back: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L3 9l4 4M3.5 9H12a5 5 0 010 10h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="scale(-1,1) translate(-20,0)"/></svg>',
     chev: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     go: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  };
-  $('missLine').onclick = () => {                     // open the chapter with the first homework left behind
-    const t = data.tasks.find(x => x.open && !x.done && x.day < data.day);
-    const g = t && document.querySelector(`#hwList .chg[data-ch="${t.chapter}"]`);
-    if (g) { g.open = true; g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   };
 
   // ---------- login / sign up ----------
@@ -801,21 +851,25 @@ section+section{margin-top:26px}
     renderFeedbackNote();
     renderAccent();
     clearInterval(tick);
+    navOn(false);
     if (d.trial) return renderFree();
     const today = d.days[d.days.length - 1];
     const ch = d.chapters[String(today.chapter || 1)];
     $('heroTag').textContent = d.finished ? 'خلصت الكورس! 🎉 تكدر ترجع لأي درس بأي وقت.'
       : `اليوم ${d.day} من ${d.total}${ch ? ' · ' + ch.ar : ''}`;
     renderJourney();
-    if (renderTerms() || renderSurvey()) { $('viewSw').hidden = true; $('commView').hidden = true; $('paidView').hidden = false; return; }
-    $('viewSw').hidden = false;
+    $('streak').hidden = true;
+    if (renderTerms() || renderSurvey()) { $('viewSw').hidden = true; $('commView').hidden = true; $('meView').hidden = true; $('paidView').hidden = false; $('paidView').dataset.v = $('vApp').dataset.v = 'today'; return; }
+    $('viewSw').hidden = true;
+    navOn(true);
     commDot();
     if (view === 'comm') { showView('comm'); return; }
-    showView('learn');
+    showView(view);
     renderMilestone();
     renderChallenge($('chgBox'));
     renderToday();
     renderLists();
+    renderMe();
     $('mtnBox').hidden = true;
     if (d.next_open) { countdown(); tick = setInterval(countdown, 30000); }
   }
@@ -962,17 +1016,31 @@ section+section{margin-top:26px}
   }
 
   // ================= the community: "الساحة" (text feed), the weekly challenge, milestone cards =================
-  let view = (location.hash === '#saha') ? 'comm' : 'learn', feedNext = null;
+  const HASH = { '#saha': 'comm', '#dros': 'lessons', '#me': 'me' };
+  let view = HASH[location.hash] || 'today', feedNext = null;
   const seenGet = () => { try { return +localStorage.getItem('feedSeen') || 0; } catch (e) { return 0; } };
   const seenSet = id => { try { localStorage.setItem('feedSeen', String(id)); } catch (e) {} };
-  function commDot() { $('commDot').hidden = !(data.feed_latest > seenGet()) || view === 'comm'; }
-  document.querySelectorAll('#viewSw button').forEach(b => b.onclick = () => { view = b.dataset.v; try { history.replaceState(null, '', view === 'comm' ? '#saha' : location.pathname); } catch (e) {} render(); window.scrollTo({ top: 0 }); });
+  function commDot() { const on = data.feed_latest > seenGet() && view !== 'comm'; $('commDot').hidden = !on; $('navDot').hidden = !on; }
+  // the app bar at the bottom: اليوم · الدروس · الساحة (when the community is on) · حسابي
+  function navOn(on) {
+    $('bnav').hidden = !on; document.body.classList.toggle('has-nav', on);
+    $('bnav').querySelector('[data-v="comm"]').hidden = !('feed_latest' in (data || {}));
+  }
+  $('bnav').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const same = view === b.dataset.v; view = b.dataset.v;
+    const h = Object.keys(HASH).find(k => HASH[k] === view);
+    try { history.replaceState(history.state, '', h || location.pathname + location.search); } catch (e) {}
+    if (!same) render(); window.scrollTo({ top: 0 });
+  });
   function showView(v) {
-    document.querySelectorAll('#viewSw button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-    $('paidView').hidden = v !== 'learn';
+    $('vApp').dataset.v = v; $('paidView').dataset.v = v;
+    $('bnav').querySelectorAll('button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('paidView').hidden = !(v === 'today' || v === 'lessons');
     $('commView').hidden = v !== 'comm';
+    $('meView').hidden = v !== 'me';
     $('mtnBox').hidden = true;
-    if (v === 'comm') { $('accentBox').hidden = true; $('fbNote').hidden = true; loadFeed(); }
+    if (v === 'comm' || v === 'me') $('fbNote').hidden = true;
+    if (v === 'comm') { $('accentBox').hidden = true; loadFeed(); }
   }
   const ago = iso => {
     const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
@@ -1136,6 +1204,18 @@ section+section{margin-top:26px}
     $('shShare').onclick = async () => { try { await navigator.share({ files: [file], text: `وصلت يوم ${m.day} بكورس Speak 360 💪` }); } catch (e) {} };
   }
 
+  // ---- today: one card, one big button. Done for the day → a clear "خلصت اليوم" and when the next lesson opens ----
+  const taskName = t => t.quiz ? 'الكويز ولعبة الدرس' : t.daily ? 'إنكليزي اليوم' : /^واجب المحاكاة/.test(t.title) ? 'واجب التقليد' : t.title;
+  const taskHash = t => t.daily ? '#lp-daily' : t.quiz ? '#lp-test' : '#lp-hw';
+  // days in a row with everything done (days with nothing to do don't break it); today counts once it's done
+  function streak() {
+    const d = data, by = {};
+    d.tasks.filter(t => t.open).forEach(t => { (by[t.day] = by[t.day] || []).push(t); });
+    const all = ts => ts.every(t => t.done);
+    let n = by[d.day] && all(by[d.day]) ? 1 : 0;
+    for (let k = d.day - 1; k >= 1; k--) { if (!by[k]) continue; if (!all(by[k])) break; n++; }
+    return n;
+  }
   function renderToday() {
     const d = data, day = d.days[d.days.length - 1], L = dayLabel(day);
     const intro = day.number === 1 && !d.finished && d.intro.length;      // day 1 only, then it is lecture 0 in the list
@@ -1143,26 +1223,58 @@ section+section{margin-top:26px}
     if (intro) { $('introTop').innerHTML = `<h2>ابدي من هنا: المقدمة</h2>${d.intro.map(frame).join('')}`; watch($('introTop'), 'INTRO'); }
     const lec = d.lectures.find(l => !l.intro && l.day === day.number);
     const tasks = d.tasks.filter(t => t.day === day.number);
-    const label = t => t.quiz ? 'الكويز ولعبة الدرس' : t.daily ? 'إنكليزي اليوم' : t.title;
-    $('today').innerHTML = `
-      <div class="t2-top"><div class="t2-tx"><span class="t2-k">${d.finished ? 'خلصت الكورس' : `اليوم ${day.number} · ${lec ? 'محاضرة جديدة' : 'واجبات'}`}</span>
-        <span class="t2-t ${L.en ? 'en' : ''}">${esc(L.t)}</span></div>
-        <button type="button" class="btn y t2-go">${tasks.length && tasks.every(t => t.done) ? 'افتح' : 'ابدي'} ←</button></div>
-      <div class="t2-tasks">${tasks.map((t, i) => `<button type="button" class="tk ${t.done ? 'ok' : ''}" data-i="${i}">${t.done ? IC.check : IC.ring}${esc(label(t))}</button>`).join('')}</div>
-      <div class="t2-next" id="nextOpen"></div>`;
-    $('today').querySelector('.t2-go').onclick = () => openLesson(day, L);
-    $('today').querySelectorAll('.tk').forEach(b => b.onclick = () => openLesson(day, L, tasks[+b.dataset.i].daily ? '#lp-daily' : tasks[+b.dataset.i].quiz ? '#lp-test' : '#lp-hw'));
+    const steps = [...(lec ? [{ name: 'شوف المحاضرة', done: lec.done || !lec.has_video, hash: '' }] : []), ...tasks.map(t => ({ name: taskName(t), done: t.done, hash: taskHash(t) }))];
+    const allDone = steps.length > 0 && steps.every(x => x.done), some = steps.some(x => x.done);
+    const n = streak();
+    $('streak').hidden = n < 2;
+    $('streak').textContent = `🔥 ${n} أيام ورا بعض`;
+    const box = $('today'); box.className = 'card t3' + (allDone ? ' done' : '');
+    if (d.finished) {
+      box.innerHTML = `<div class="t3-big" aria-hidden="true">🎉</div><h2>خلصت الكورس!</h2><p class="t3-next">تكدر ترجع لأي درس من "الدروس" تحت.</p>`;
+    } else if (allDone) {
+      box.innerHTML = `<div class="t3-big" aria-hidden="true">✓</div><h2>خلصت اليوم 👏</h2>
+        <p class="t3-next" id="nextOpen"></p>
+        <button type="button" class="t3-again">افتح درس اليوم مرة ثانية</button>`;
+      box.querySelector('.t3-again').onclick = () => openLesson(day, L);
+    } else {
+      box.innerHTML = `<div><div class="t3-k">اليوم ${day.number} · ${lec ? 'محاضرة جديدة' : 'واجبات اليوم'}</div>
+          <div class="t3-t ${L.en ? 'en' : ''}">${esc(L.t)}</div></div>
+        ${steps.length ? `<ol class="t3-steps">${steps.map((x, i) => `<li class="${x.done ? 'ok' : ''}"><i>${x.done ? '✓' : i + 1}</i><span>${esc(x.name)}</span></li>`).join('')}</ol>` : ''}
+        <button type="button" class="btn y t3-go">${some ? 'كمّل درس اليوم' : 'ابدي درس اليوم'} ←</button>
+        <div class="t3-next" id="nextOpen"></div>`;
+      box.querySelector('.t3-go').onclick = () => openLesson(day, L);
+    }
     // back to where you stopped: the last lecture video you left half way
-    const half = d.lectures.filter(l => l.open && !l.done && l.pos > 5 && l.seen_at).sort((a, b) => b.seen_at.localeCompare(a.seen_at))[0];
+    const half = d.lectures.filter(l => l.open && !l.done && l.pos > 5 && l.seen_at && l.day !== day.number).sort((a, b) => b.seen_at.localeCompare(a.seen_at))[0];
     $('resume').hidden = !half;
     if (half) {
       const mm = Math.floor(half.pos / 60), ss = String(half.pos % 60).padStart(2, '0');
       $('resume').innerHTML = `${IC.back}<span class="rs-t"><b>كمّل من وين وكفت</b><span><span class="en">${esc(half.intro ? 'المقدمة' : half.title)}</span> · ${mm}:${ss}</span></span>`;
       $('resume').onclick = () => half.intro ? openIntro() : openLesson({ number: half.day, lesson: half.lesson }, { t: half.title });
     }
-    const miss = d.missing.length;
-    $('missLine').hidden = !miss;
-    if (miss) $('missLine').innerHTML = `<span>عندك ${miss} واجب فاتك، كمّلها براحتك</span><span class="go" aria-hidden="true">←</span>`;
+    // only what is left from the last day before today (older ones wait quietly under "الدروس")
+    const prevDay = Math.max(0, ...d.tasks.filter(t => t.open && t.day < day.number).map(t => t.day));
+    const left = d.tasks.filter(t => t.open && !t.done && t.day === prevDay);
+    const ml = $('missLine'); ml.className = 'left-line'; ml.hidden = !left.length || d.finished;
+    if (left.length) {
+      const when = prevDay === day.number - 1 ? 'من أمس' : `من يوم ${prevDay}`;
+      ml.innerHTML = `<span>📌 ${left.length === 1 ? `باقيلك ${esc(taskName(left[0]))} ${when}` : `باقيلك ${left.length} واجبات ${when}`}</span><span class="go" aria-hidden="true">←</span>`;
+      const pd = d.days.find(x => x.number === prevDay);
+      ml.onclick = () => openLesson(pd || { number: prevDay, lesson: left[0].lesson }, pd ? dayLabel(pd) : { t: left[0].sub || '' }, taskHash(left[0]));
+    }
+  }
+
+  // ---- حسابي: who you are, the voices, help, sign out ----
+  function renderMe() {
+    const d = data, wa = WA ? `<a class="me-row" href="${WA}" target="_blank" rel="noopener"><span>💬</span><span>تحتاج مساعدة؟<span class="s">راسلنا على واتساب</span></span><span class="go">←</span></a>` : '';
+    $('meBox').innerHTML = `<div><h2>${esc(d.name || '')}</h2><div class="muted">${d.finished ? 'خلصت الكورس 🎉' : `اليوم ${d.day} من ${d.total}`}</div></div>
+      <div class="me-rows">
+        <button type="button" class="me-row" id="meAcc"><span>🔊</span><span>لهجة أصوات الواجبات<span class="s">${esc(ACC[d.accent] || 'ما اخترت بعد')}</span></span><span class="go">←</span></button>
+        ${wa}
+        <button type="button" class="me-row out" id="meOut"><span>↩</span><span>تسجيل الخروج</span></button>
+      </div>`;
+    $('meAcc').onclick = () => { view = 'today'; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} render(); renderAccent(true); window.scrollTo({ top: 0 }); };
+    $('meOut').onclick = () => $('logout').click();
   }
 
   // ---- "a new correction" banner ----
@@ -1189,10 +1301,10 @@ section+section{margin-top:26px}
     if (h >= 12) {
       const at = new Date(data.next_open), now = new Date();
       const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toDateString() === at.toDateString();
-      el.textContent = `اليوم الجاي ينفتح ${tomorrow ? 'غداً' : 'اليوم'} الساعة ${data.send_hour % 12 || 12} العصر`;
+      el.textContent = `درسك الجاي ينفتح ${tomorrow ? 'باجر' : 'اليوم'} الساعة ${data.send_hour % 12 || 12} العصر`;
       return;
     }
-    el.textContent = `اليوم الجاي ينفتح بعد ` + (h ? `${h} ساعة و` : '') + `${m} دقيقة`;
+    el.textContent = `درسك الجاي ينفتح بعد ` + (h ? `${h} ساعة و` : '') + `${m} دقيقة`;
   }
 
   // ---- the mountain: one camp per lecture of the current chapter ----
@@ -1244,11 +1356,11 @@ section+section{margin-top:26px}
   function chapterGroups(items, rowOf, kind) {
     const chs = [...new Set(items.map(x => x.chapter))].sort();
     return chs.map(c => {
-      const its = items.filter(x => x.chapter === c), done = its.filter(x => x.done).length;
+      const its = items.filter(x => x.chapter === c), done = its.filter(x => x.done).length, opn = its.filter(x => x.open).length || 1;
       const locked = its.every(x => !x.open), ch = chap(c);
       const g = document.createElement('details'); g.className = 'chg' + (locked ? ' locked' : ''); g.dataset.ch = c;
       g.innerHTML = `<summary><span class="cg-t"><b>${esc(ch.ar || '')} · <span class="en">${esc(ch.name || '')}</span></b>
-        <span class="cg-p">${locked ? `${IC.lock}<span>بعده مقفول</span>` : `<span class="cg-bar"><i style="width:${Math.round(100 * done / its.length)}%"></i></span><span>${done} من ${its.length}</span>`}</span></span>
+        <span class="cg-p">${locked ? `${IC.lock}<span>بعده مقفول</span>` : `<span class="cg-bar"><i style="width:${Math.round(100 * Math.min(done, opn) / opn)}%"></i></span><span>${done} من ${opn} انفتحن</span>`}</span></span>
         <span class="cg-ch">${IC.chev}</span></summary><div class="lrows"></div>`;
       // fill on first open: a chapter can hold dozens of rows
       g.addEventListener('toggle', () => {
@@ -1293,7 +1405,7 @@ section+section{margin-top:26px}
         onOpen: () => l.intro ? openIntro() : openLesson({ number: l.day, lesson: l.lesson }, { t: l.title }) });
     };
     const lec = d.lectures, ld = lec.filter(l => l.done).length;
-    $('lecSum').textContent = `شفت ${ld} من ${lec.length}`;
+    $('lecSum').textContent = ld ? `شفت ${ld}` : '';
     $('lecList').replaceChildren(...chapterGroups(lec, lecRow));
     const tRow = t => {
       const state = !t.open ? 'locked' : t.done ? 'done' : t.day === todayN ? 'today' : 'open';
@@ -1302,7 +1414,7 @@ section+section{margin-top:26px}
         onOpen: () => openLesson({ number: t.day, lesson: t.lesson }, { t: t.title }, t.daily ? '#lp-daily' : t.quiz ? '#lp-test' : '#lp-hw') });
     };
     const opened = d.tasks.filter(t => t.open), td = opened.filter(t => t.done).length;
-    $('hwSum').textContent = `خلصت ${td} من ${opened.length} انفتحت`;
+    $('hwSum').textContent = td ? `خلصت ${td}` : '';
     $('hwList').replaceChildren(...chapterGroups(d.tasks, tRow));
   }
   function openIntro() {
@@ -1326,7 +1438,11 @@ section+section{margin-top:26px}
 
   // ---------- the lesson: full screen (video + workbook + homework), served by the API ----------
   let dirty = false;
-  addEventListener('message', e => { if (e.data && e.data.lessonChanged) dirty = true; });
+  addEventListener('message', e => {
+    if (!e.data) return;
+    if (e.data.lessonChanged) dirty = true;
+    if (e.data.closeLesson) { dirty = true; closeLesson(false); }          // "خلصت ✓ رجوع" on the lesson's last step
+  });
   function openLesson(day, L, hash) {
     const ov = $('lesson');
     if (!day.lesson) return openIntro();

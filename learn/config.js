@@ -6,7 +6,7 @@ window.IS_STAGING = true;
   function show() {
     if (document.getElementById('stagingBar')) return;
     var b = document.createElement('div'); b.id = 'stagingBar'; b.textContent = 'STAGING · بيئة تجريبية';
-    b.style.cssText = 'position:fixed;z-index:9999;left:0;right:0;bottom:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));background:#B42318;color:#fff;font:700 12px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none';
+    b.style.cssText = 'position:fixed;z-index:9999;left:0;right:0;top:0;padding:calc(2px + env(safe-area-inset-top,0px)) 12px 2px;opacity:.9;background:#B42318;color:#fff;font:700 12px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none';
     document.body.appendChild(b);
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', show) : show();
