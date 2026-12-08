@@ -377,6 +377,8 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
 .me-pic-a{display:flex;flex-wrap:wrap;gap:4px 14px}
 .me-pic-a button{all:unset;cursor:pointer;min-height:36px;font:700 .92rem/36px var(--font-display);color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
 .me-pic-a button.rm{color:var(--red)}
+.champ{display:inline-flex;align-items:center;gap:3px;padding:1px 8px 2px;border-radius:999px;background:var(--yellow);color:var(--black);font:800 .76rem/1.5 var(--font-display);white-space:nowrap}
+.av.is-champ{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--yellow)}
 </style>
   <!-- Meta Pixel -->
   <script>
@@ -1105,7 +1107,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     return `<span class="av av-i" aria-hidden="true">${esc(((a.name || '؟').trim()[0]) || '؟')}</span>`;
   }
   function head(p) {
-    return `<div class="post-h">${avatarEl(p.author)}<b>${esc(p.author.name)}</b>${p.author.staff ? '<span class="post-badge">الفريق</span>' : ''}${p.pinned ? '<span>📌</span>' : ''}<span class="tm">${ago(p.at)}</span></div>
+    return `<div class="post-h">${avatarEl(p.author).replace('class="av', p.author.champ ? 'class="av is-champ' : 'class="av')}<b>${esc(p.author.name)}</b>${p.author.champ ? '<span class="champ">🏆 بطل الأسبوع</span>' : ''}${p.author.staff ? '<span class="post-badge">الفريق</span>' : ''}${p.pinned ? '<span>📌</span>' : ''}<span class="tm">${ago(p.at)}</span></div>
       <div class="post-t" dir="auto">${esc(p.text)}</div>`;
   }
   function wireActs(el, p) {

@@ -208,6 +208,7 @@ tr:last-child td{border-bottom:0}
   <section id="t-chg" hidden class="stack">
     <div class="hd"><h2 style="font-size:1.15rem">تحدي الأسبوع</h2><span class="muted small">التسجيلات توصلكم بس. تختارون الأحلى وتعلنون أسماءهم بالساحة.</span></div>
     <form class="card pad stack" id="chgForm">
+      <div class="field"><label for="chTpl">تحدي جاهز (موقف حقيقي)</label><select class="input" id="chTpl"><option value="">اختار موقف، أو اكتب سؤالك تحت</option></select></div>
       <div class="field"><label for="chT">السؤال</label><input class="input" id="chT" maxlength="200" dir="auto" placeholder="Describe your perfect weekend in 30 seconds"></div>
       <div class="field"><label for="chP">شرح قصير (اختياري)</label><textarea class="input" id="chP" rows="2" maxlength="2000" dir="auto"></textarea></div>
       <div class="row"><label style="flex:1">يبدي<input class="input" type="date" id="chS"></label><label style="flex:1">ينتهي<input class="input" type="date" id="chE"></label></div>
@@ -891,9 +892,26 @@ tr:last-child td{border-bottom:0}
   // ---------- تحدي الأسبوع ----------
   const CH_STATE = { live: '🟢 شغّال', soon: '⏳ يبدي لاحقاً', ended: 'خلص' };
   const isoDay = d => d.toISOString().slice(0, 10);
+  // ready-made weekly challenges: real-life situations, easiest first. Picking one fills the form (still editable).
+  const CH_TPL = [
+    ['You\'re at a restaurant. Order your food and a drink.', 'سلّم على الويتر، اطلب أكلة ومشروب، واسأل عن السعر. لا تنسى please و thank you. (30 ثانية تكفي)'],
+    ['You\'re lost at the airport. Ask someone how to get to Gate 12.', 'ابدي بأدب: Excuse me… اسأل عن الطريق، وبعدين عيد اللي فهمته حتى تتأكد.'],
+    ['Call a clinic and book an appointment for tomorrow.', 'كول اسمك، شنو تحتاج، وأي وقت يناسبك. واسأل إذا يحتاجون منك شي تجيبه.'],
+    ['The waiter brought you the wrong order. What do you say?', 'بهدوء وأدب: كول شنو طلبت وشنو وصلك، واطلب يصلّحوه. بدون زعل 🙂'],
+    ['A tourist in your city asks you for a good place to eat. Help them.', 'اقترح مكان، وصف شلون يوصله، وكول ليش يعجبك.'],
+    ['The AC in your hotel room isn\'t working. Call the reception.', 'اشرح المشكلة بوضوح، واطلب حل: يصلحوها أو يبدلولك الغرفة.'],
+    ['You meet someone new at an event. Start a small talk.', 'عرّف نفسك، اسأله سؤالين عن نفسه، وسكّر الحچي بلطف (Nice to meet you…).'],
+    ['Job interview: "Tell me about yourself."', 'عرّف نفسك بدقيقة: دراستك، شغلك أو خبرتك، وليش انت مناسب للوظيفة.'],
+  ];
+  function fillTpl(used) {
+    $('chTpl').innerHTML = '<option value="">اختار موقف، أو اكتب سؤالك تحت</option>' +
+      CH_TPL.map(([t], i) => `<option value="${i}">${used.has(t) ? '✓ ' : ''}${i + 1}. ${esc(t)}</option>`).join('');
+  }
+  $('chTpl').onchange = () => { const t = CH_TPL[+$('chTpl').value]; if (!$('chTpl').value || !t) return; $('chT').value = t[0]; $('chP').value = t[1]; };
   async function loadChg() {
     if (!$('chS').value) { const t = new Date(); $('chS').value = isoDay(t); $('chE').value = isoDay(new Date(t.getTime() + 6 * 864e5)); }
     let r; try { r = await call('/api/staff/challenges', { token }); } catch (x) { return out(x); }
+    fillTpl(new Set(r.challenges.map(c => c.title)));
     $('chList').innerHTML = r.challenges.map(c => `<button type="button" class="card pad ch-row" data-id="${c.id}" style="all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px">
       <div class="hd"><b dir="auto">${esc(c.title)}</b><span class="pill">${CH_STATE[c.state]}</span></div>
       <div class="muted small">${c.starts_on} ← ${c.ends_on} · ${c.entries} تسجيل${c.winners ? ` · 🏆 ${c.winners}` : ''}${c.announced_at ? ' · انعلن' : ''}</div></button>`).join('') || '<div class="card pad muted">بعد ماكو تحديات. اكتب أول واحد فوك.</div>';
