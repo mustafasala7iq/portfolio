@@ -365,6 +365,18 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
 .me-row span.s{display:block;font:500 .9rem/1.4 var(--font-body);color:var(--muted)}
 .me-row .go{margin-inline-start:auto;color:var(--muted)}
 .me-row.out{color:var(--red)}
+.pub-note{display:flex;gap:8px;align-items:flex-start;margin:0;padding:9px 12px;border-radius:12px;background:var(--yellow-wash);border:1px solid #F2DE92;font:600 .93rem/1.6 var(--font-body);color:var(--ink-2)}
+.av{flex:none;width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--paper);border:1px solid var(--line)}
+.av-i{display:grid;place-items:center;background:var(--yellow-wash);border-color:#F2DE92;color:var(--gold);font:900 1rem/1 var(--font-display)}
+.av-s{display:grid;place-items:center;background:var(--black);border-color:var(--black);color:var(--yellow);font:900 .72rem/1 var(--font-display);direction:ltr}
+.rep .av{width:28px;height:28px}
+.me-top{display:flex;align-items:center;gap:14px}
+.me-pic{position:relative;flex:none;width:84px;height:84px}
+.me-pic .av{width:84px;height:84px;font-size:2rem;border-width:2px}
+.me-cam{position:absolute;inset:auto auto -2px -2px;width:34px;height:34px;border-radius:50%;background:var(--yellow);border:2px solid var(--card);display:grid;place-items:center;font-size:1rem;cursor:pointer}
+.me-pic-a{display:flex;flex-wrap:wrap;gap:4px 14px}
+.me-pic-a button{all:unset;cursor:pointer;min-height:36px;font:700 .92rem/36px var(--font-display);color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
+.me-pic-a button.rm{color:var(--red)}
 </style>
   <!-- Meta Pixel -->
   <script>
@@ -1053,7 +1065,8 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
   function compose(banned) {
     const box = $('compose');
     if (banned) { box.innerHTML = '<p class="muted" style="margin:0">النشر موقوف لحسابك. تكدر تقرا وتصفّق، وإذا عندك سؤال كلّمنا على واتساب.</p>'; return; }
-    box.innerHTML = `<label for="postText" class="small muted">اكتب سؤال، فكرة، أو شي تعلمته اليوم. جرّب تكتب بالإنكليزي 😉</label>
+    box.innerHTML = `<p class="pub-note"><span aria-hidden="true">👀</span><span>أي شي تنشره هنا <b>يقراه كل طلاب الكورس</b>، ويبين اسمك الأول وصورتك يمّه. لا تكتب رقمك أو أي شي خاص.</span></p>
+      <label for="postText" class="small muted">اكتب سؤال، فكرة، أو شي تعلمته اليوم. جرّب تكتب بالإنكليزي 😉</label>
       <textarea class="input" id="postText" maxlength="500" placeholder="Today I learned…"></textarea>
       <div class="compose-f"><span class="small muted" id="postN">0 / 500</span><button type="button" class="btn y" id="postGo">انشر</button></div>
       <div class="err small" id="postErr" style="min-height:0"></div>`;
@@ -1062,6 +1075,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
       const text = $('postText').value.trim(); if (!text) { $('postErr').textContent = 'اكتب شي أول.'; return; }
       $('postGo').disabled = true; $('postErr').textContent = '';
       try { const r = await call('/api/feed', { method: 'POST', json: { text }, token }); $('postText').value = ''; $('postN').textContent = '0 / 500';
+        $('feed').querySelector('.feed-empty')?.remove();
         const el = postEl(r.post), end = $('feed').querySelector('.pin-end'); if (end) end.after(el); else $('feed').prepend(el); toast('✅ انتشر'); }
       catch (x) { $('postErr').textContent = x.message; }
       finally { $('postGo').disabled = false; }
@@ -1079,13 +1093,19 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
       const end = document.createElement('i'); end.className = 'pin-end'; end.hidden = true; $('feed').appendChild(end);
       const top = Math.max(0, ...r.posts.map(p => p.id), ...r.pinned.map(p => p.id));
       if (top > seenGet()) seenSet(top); data.feed_latest = Math.max(data.feed_latest || 0, top); commDot();
-      if (!r.posts.length && !r.pinned.length) $('feed').insertAdjacentHTML('beforeend', '<div class="card pad muted">بعد ماكو منشورات. كون أول واحد يكتب 👋</div>');
+      if (!r.posts.length && !r.pinned.length) $('feed').insertAdjacentHTML('beforeend', '<div class="card pad muted feed-empty">بعد ماكو منشورات. كون أول واحد يكتب 👋</div>');
     }
     r.posts.forEach(p => $('feed').appendChild(postEl(p)));
   }
   $('feedMore').onclick = () => loadFeed(true);
+  // a profile picture, or the first letter of the name when there's none
+  function avatarEl(a) {
+    if (a.staff) return '<span class="av av-s" aria-hidden="true">360</span>';
+    if (a.avatar) return `<img class="av" src="${esc(fileUrl(a.avatar, token))}" alt="" loading="lazy">`;
+    return `<span class="av av-i" aria-hidden="true">${esc(((a.name || '؟').trim()[0]) || '؟')}</span>`;
+  }
   function head(p) {
-    return `<div class="post-h"><b>${esc(p.author.name)}</b>${p.author.staff ? '<span class="post-badge">الفريق</span>' : ''}${p.pinned ? '<span>📌</span>' : ''}<span class="tm">${ago(p.at)}</span></div>
+    return `<div class="post-h">${avatarEl(p.author)}<b>${esc(p.author.name)}</b>${p.author.staff ? '<span class="post-badge">الفريق</span>' : ''}${p.pinned ? '<span>📌</span>' : ''}<span class="tm">${ago(p.at)}</span></div>
       <div class="post-t" dir="auto">${esc(p.text)}</div>`;
   }
   function wireActs(el, p) {
@@ -1267,7 +1287,12 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
   // ---- حسابي: who you are, the voices, help, sign out ----
   function renderMe() {
     const d = data, wa = WA ? `<a class="me-row" href="${WA}" target="_blank" rel="noopener"><span>💬</span><span>تحتاج مساعدة؟<span class="s">راسلنا على واتساب</span></span><span class="go">←</span></a>` : '';
-    $('meBox').innerHTML = `<div><h2>${esc(d.name || '')}</h2><div class="muted">${d.finished ? 'خلصت الكورس 🎉' : `اليوم ${d.day} من ${d.total}`}</div></div>
+    const pic = 'feed_latest' in d;                       // pictures go with the community (paying students)
+    $('meBox').innerHTML = `<div class="me-top">
+        ${pic ? `<div class="me-pic">${avatarEl({ name: d.name, avatar: d.avatar })}<label class="me-cam" title="غيّر صورتك" aria-label="غيّر صورتك">📷<input type="file" id="mePhoto" accept="image/*" hidden></label></div>` : ''}
+        <div style="min-width:0"><h2>${esc(d.name || '')}</h2><div class="muted">${d.finished ? 'خلصت الكورس 🎉' : `اليوم ${d.day} من ${d.total}`}</div>
+        ${pic ? `<div class="me-pic-a"><button type="button" id="mePick">${d.avatar ? 'غيّر الصورة' : 'حط صورة شخصية'}</button>${d.avatar ? '<button type="button" class="rm" id="meRm">شيل الصورة</button>' : ''}</div>
+          <div class="small muted">صورتك تبين لكل الطلاب يمّ منشوراتك بالساحة.</div>` : ''}</div></div>
       <div class="me-rows">
         <button type="button" class="me-row" id="meAcc"><span>🔊</span><span>لهجة أصوات الواجبات<span class="s">${esc(ACC[d.accent] || 'ما اخترت بعد')}</span></span><span class="go">←</span></button>
         ${wa}
@@ -1275,6 +1300,37 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
       </div>`;
     $('meAcc').onclick = () => { view = 'today'; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} render(); renderAccent(true); window.scrollTo({ top: 0 }); };
     $('meOut').onclick = () => $('logout').click();
+    if (!pic) return;
+    $('mePick').onclick = () => $('mePhoto').click();
+    $('mePhoto').onchange = async e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      try {
+        const blob = await squarePhoto(f);
+        const fd = new FormData(); fd.append('photo', blob, 'me.jpg');
+        const r = await call('/api/avatar', { method: 'POST', form: fd, token });
+        data.avatar = r.avatar; renderMe(); toast('✅ تغيّرت صورتك');
+      } catch (x) { toast(x.message || 'الصورة ما تنفع، جرّب صورة ثانية'); }
+    };
+    const rm = $('meRm'); if (rm) rm.onclick = async () => {
+      if (rm.dataset.sure !== '1') { rm.dataset.sure = '1'; rm.textContent = 'متأكد؟ شيلها'; return; }
+      try { await call('/api/avatar', { method: 'POST', json: { remove: true }, token }); data.avatar = null; renderMe(); toast('انشالت صورتك'); }
+      catch (x) { toast(x.message); }
+    };
+  }
+  // any photo → a 320×320 JPEG from its middle (small to send, sharp enough for a round picture)
+  function squarePhoto(file) {
+    return new Promise((ok, bad) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 320;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320);
+        g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 320, 320);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => b ? ok(b) : bad(new Error('الصورة ما تنفع، جرّب صورة ثانية')), 'image/jpeg', 0.86);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('هذا الملف مو صورة. اختار صورة من الاستوديو.')); };
+      img.src = url;
+    });
   }
 
   // ---- "a new correction" banner ----

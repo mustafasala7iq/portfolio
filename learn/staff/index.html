@@ -843,7 +843,8 @@ tr:last-child td{border-bottom:0}
     if (!r.posts.length && !more) box.innerHTML = `<div class="card pad muted">${fdShow === 'reported' ? '👏 ماكو بلاغات.' : 'ماكو منشورات.'}</div>`;
     r.posts.forEach(p => {
       const el = document.createElement('article'); el.className = 'card pad stack';
-      const who = p.author.staff ? `<b>${esc(p.staff_name === 'system' ? 'تلقائي' : p.staff_name || 'الفريق')}</b> <span class="pill">باسم Speak 360</span>` : `<b>${esc(p.full_name || '')}</b>${p.banned ? ' <span class="pill pend">موقوف عن النشر</span>' : ''}`;
+      const pic = !p.author.staff && p.author.avatar ? `<img src="${esc(fileUrl(p.author.avatar, token))}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:6px">` : '';
+      const who = p.author.staff ? `<b>${esc(p.staff_name === 'system' ? 'تلقائي' : p.staff_name || 'الفريق')}</b> <span class="pill">باسم Speak 360</span>` : `${pic}<b>${esc(p.full_name || '')}</b>${p.banned ? ' <span class="pill pend">موقوف عن النشر</span>' : ''}`;
       el.innerHTML = `<div class="hd"><div>${who}</div><span class="muted small">${when(p.at)}</span></div>
         ${p.parent ? `<div class="muted small">ردّ على: «${esc(p.parent.text)}»</div>` : ''}
         <div class="msg" dir="auto" style="white-space:pre-wrap">${esc(p.text)}</div>
@@ -853,6 +854,7 @@ tr:last-child td{border-bottom:0}
           ${!p.parent_id && !p.hidden_at ? `<button type="button" class="btn sm ghost" data-a="${p.pinned ? 'unpin' : 'pin'}">${p.pinned ? 'شيل التثبيت' : 'ثبّته'}</button>` : ''}
           ${!p.parent_id && !p.hidden_at ? '<button type="button" class="btn sm ghost" data-a="reply">ردّ باسم Speak 360</button>' : ''}
           ${p.student_id ? `<button type="button" class="btn sm ghost" data-ban="${p.banned ? 0 : 1}">${p.banned ? 'رجّعله النشر' : 'وقّفه عن النشر'}</button>` : ''}
+          ${p.student_id && p.author.avatar ? '<button type="button" class="btn sm ghost" data-pic="1">شيل صورته</button>' : ''}
         </div><div class="rp-box"></div>`;
       el.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
         if (b.dataset.a === 'reply') {
@@ -864,6 +866,11 @@ tr:last-child td{border-bottom:0}
         }
         try { await call('/api/staff/feed/' + p.id, { method: 'POST', json: { action: b.dataset.a }, token }); loadFeed(); } catch (x) { out(x); }
       });
+      const pb = el.querySelector('[data-pic]');
+      if (pb) pb.onclick = async () => {
+        if (pb.dataset.sure !== '1') { pb.dataset.sure = '1'; pb.textContent = 'متأكد؟ اضغط مرة ثانية'; return; }
+        try { await call('/api/staff/avatar-remove', { method: 'POST', json: { student_id: p.student_id }, token }); toast('انشالت الصورة'); loadFeed(); } catch (x) { out(x); }
+      };
       const ban = el.querySelector('[data-ban]');
       if (ban) ban.onclick = async () => {
         if (ban.dataset.sure !== '1') { ban.dataset.sure = '1'; ban.textContent = 'متأكد؟ اضغط مرة ثانية'; return; }
