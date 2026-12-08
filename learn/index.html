@@ -344,7 +344,7 @@ section+section{margin-top:26px}
 #vApp[data-v="today"] #journey,#vApp[data-v="me"] #journey,#vApp[data-v="comm"] #journey{display:none}
 #paidView[data-v="today"] .lsec{display:none}
 #paidView[data-v="lessons"] > :not(.lsec){display:none!important}
-#vApp:not([data-v="today"]) #accentBox{display:none!important}
+#vApp[data-v="lessons"] #accentBox,#vApp[data-v="me"] #accentBox,#vApp[data-v="comm"] #accentBox{display:none!important}
 .lsec-intro{margin:0 0 6px;color:var(--muted)}
 .bnav{position:fixed;inset:auto 0 0 0;z-index:40;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.06);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .bnav-in{display:flex;max-width:560px;margin:0 auto}
@@ -529,7 +529,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
   let token = store.get('learn_token');
   let data = null;
 
-  $('today').after($('missLine'), $('resume'), $('accentBox'));   // under today's card: what's left from yesterday, then the voices question
+  $('today').after($('missLine'), $('resume'));        // under today's card: what's left from yesterday, then where you stopped
   function show(v) { $('vLogin').hidden = v !== 'login'; $('vApp').hidden = v !== 'app'; $('dayChip').hidden = v !== 'app'; if (v !== 'app') document.body.classList.remove('has-nav'); }
   // small line icons (no emoji in the lists)
   const IC = {
@@ -863,10 +863,10 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     $('freeView').hidden = !d.trial;
     $('journey').hidden = d.trial;
     renderFeedbackNote();
-    renderAccent();
     clearInterval(tick);
     navOn(false);
-    if (d.trial) return renderFree();
+    if (d.trial) { $('freeView').before($('accentBox')); renderAccent(); return renderFree(); }
+    $('resume').after($('accentBox'));                    // paid: the voices question sits under today's card
     const today = d.days[d.days.length - 1];
     const ch = d.chapters[String(today.chapter || 1)];
     $('heroTag').textContent = d.finished ? 'خلصت الكورس! 🎉 تكدر ترجع لأي درس بأي وقت.'
@@ -875,6 +875,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     $('streak').hidden = true;
     if (renderTerms() || renderSurvey()) { $('viewSw').hidden = true; $('commView').hidden = true; $('meView').hidden = true; $('paidView').hidden = false; $('paidView').dataset.v = $('vApp').dataset.v = 'today'; return; }
     $('viewSw').hidden = true;
+    renderAccent();                                       // after the agreement / feedback screens give the page back
     navOn(true);
     commDot();
     if (view === 'comm') { showView('comm'); return; }
