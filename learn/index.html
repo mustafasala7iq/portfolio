@@ -887,6 +887,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     $('viewSw').hidden = true;
     renderAccent();                                       // after the agreement / feedback screens give the page back
     navOn(true);
+    if (!('feed_latest' in d) && view === 'comm') view = 'today';     // no community on this server (e.g. a #saha link)
     commDot();
     if (view === 'comm') { showView('comm'); return; }
     showView(view);
