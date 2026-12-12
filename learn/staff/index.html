@@ -365,6 +365,7 @@ tr:last-child td{border-bottom:0}
       ${!s.feedback && hwStatus === 'pending' && hwKind === 'hw' ? `<label class="pick"><input type="checkbox" data-id="${s.id}"> حدد للرد الجماعي</label>` : ''}
       ${s.note ? `<div class="msg">💬 ${esc(s.note)}</div>` : ''}
       ${s.audio ? `<audio controls preload="none" src="${esc(fileUrl(s.audio, token))}"></audio>` : ''}
+      ${s.purged ? `<span style="font-size:.82rem;color:var(--muted)">🗑️ الصوت انحذف تلقائياً بعد التصحيح بـ5 أيام</span>` : ''}
       ${s.link ? `<a class="btn ghost sm" href="${esc(s.link)}" target="_blank" rel="noopener">🎥 افتح فيديو التحدي</a>` : ''}
       ${s.feedback ? `<div class="pill ok">✅ ${s.note ? 'ردّ عليه' : 'صحّحه'} ${esc(s.feedback.by)} · ${when(s.feedback.at)}</div>${s.feedback.text ? `<div class="msg">${esc(s.feedback.text)}</div>` : ''}` : ''}
       <div class="fb-area stack" ${s.feedback ? 'hidden' : ''}>
