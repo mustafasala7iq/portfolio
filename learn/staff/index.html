@@ -88,7 +88,6 @@ tr:last-child td{border-bottom:0}
   </form>
   <nav class="tabs" role="tablist">
     <button role="tab" data-t="hw" aria-selected="true">الواجبات<span class="n" id="nHw">0</span></button>
-    <button role="tab" data-t="msg">الرسائل<span class="n" id="nMsg">0</span></button>
     <button role="tab" data-t="st">الطلاب</button>
     <button role="tab" data-t="leads">المسجلين والحجوزات</button>
     <button role="tab" data-t="lvl">اختبار المستوى</button>
@@ -299,7 +298,7 @@ tr:last-child td{border-bottom:0}
 
   // ---------- homework ----------
   const hwPg = pg(); let hwWas = null, hwKind = 'hw';
-  function hwBadges(w) { if (!w) return; $('nHw').textContent = w.hw; $('nMsg').textContent = w.notes; $('nMsg').hidden = !w.notes; }
+  function hwBadges(w) { if (!w) return; $('nHw').textContent = w.hw; }  // messages to the trainer were removed (Dec 2026)
   async function loadHw() {
     if (hwWas !== hwStatus + hwKind) { hwPg.reset(); hwWas = hwStatus + hwKind; }
     const q = (hwStatus === 'trial' ? 'status=all&trial=1' : 'status=' + hwStatus) + '&kind=' + hwKind + (hwPg.cur ? '&cursor=' + encodeURIComponent(hwPg.cur) : '');
