@@ -1,0 +1,372 @@
+{
+ "id": "oil-gas",
+ "name": "Oil & Gas",
+ "ar": "النفط والغاز",
+ "icon": "🛢️",
+ "cats": [
+  {
+   "id": "drill",
+   "ar": "الحفر والاستكشاف"
+  },
+  {
+   "id": "prod",
+   "ar": "الإنتاج"
+  },
+  {
+   "id": "ref",
+   "ar": "النقل والتكرير"
+  },
+  {
+   "id": "hse",
+   "ar": "السلامة (HSE)"
+  },
+  {
+   "id": "work",
+   "ar": "بيئة الشغل"
+  }
+ ],
+ "words": [
+  {
+   "id": "rig",
+   "cat": "drill",
+   "en": "Rig",
+   "ar": "جهاز الحفر (الحفّارة)",
+   "def": "The big structure and machines used to drill a well.",
+   "exp": "الجهاز الكامل اللي يحفر البئر: البرج والمكائن والمضخات. بالحقل يكولون \"الرِّگ\".",
+   "ex": "The rig will move to a new location next week.",
+   "ex_ar": "الحفّارة راح تنتقل لموقع جديد الأسبوع الجاي."
+  },
+  {
+   "id": "drill-bit",
+   "cat": "drill",
+   "en": "Drill bit",
+   "ar": "رأس الحفر (البِت)",
+   "def": "The cutting tool at the bottom of the drill string that breaks the rock.",
+   "exp": "القطعة اللي بنهاية أنابيب الحفر وتكسر الصخر. تنبدل لما تستهلك.",
+   "ex": "We pulled out of the hole to change the drill bit.",
+   "ex_ar": "طلّعنا الأنابيب من البئر حتى نبدّل رأس الحفر."
+  },
+  {
+   "id": "spud",
+   "cat": "drill",
+   "en": "Spud",
+   "ar": "بدء حفر البئر",
+   "def": "To start drilling a new well.",
+   "exp": "يعني أول ما يبدون يحفرون البئر الجديد. يكولون \"spud date\" لتاريخ البداية.",
+   "ex": "We are going to spud the new well on Monday.",
+   "ex_ar": "راح نبدي نحفر البئر الجديد يوم الاثنين."
+  },
+  {
+   "id": "drilling-mud",
+   "cat": "drill",
+   "en": "Drilling mud",
+   "ar": "سائل الحفر (طين الحفر)",
+   "def": "A special fluid pumped into the well to cool the bit, carry the rock up and control pressure.",
+   "exp": "سائل يضخّونه داخل البئر: يبرّد رأس الحفر، ويطلّع فتات الصخر، ويسيطر على الضغط.",
+   "ex": "The mud engineer checks the mud weight every hour.",
+   "ex_ar": "مهندس الطين يفحص وزن سائل الحفر كل ساعة."
+  },
+  {
+   "id": "casing",
+   "cat": "drill",
+   "en": "Casing",
+   "ar": "أنابيب التغليف (البطانة)",
+   "def": "Steel pipe put inside the well and cemented to keep the hole stable.",
+   "exp": "أنابيب حديد تنزل داخل البئر وتنثبت بالسمنت حتى ما ينهار البئر وما يختلط بالمياه الجوفية.",
+   "ex": "The crew ran the casing and started the cement job.",
+   "ex_ar": "الطاقم نزّل أنابيب التغليف وبدا بعملية السمنتة."
+  },
+  {
+   "id": "blowout-preventer",
+   "cat": "drill",
+   "en": "Blowout preventer (BOP)",
+   "ar": "مانع الانفجار",
+   "def": "Large safety valves on top of the well that close it if pressure gets out of control.",
+   "exp": "مجموعة صمامات كبيرة فوك البئر، تسدّه بسرعة إذا الضغط فلت. من أهم أجهزة السلامة بالحفر.",
+   "ex": "We test the BOP before we drill out of the casing.",
+   "ex_ar": "نفحص مانع الانفجار قبل لا نكمل الحفر تحت أنابيب التغليف.",
+   "say": "Blowout preventer. B, O, P.",
+   "say_ex": "We test the B O P before we drill out of the casing."
+  },
+  {
+   "id": "kick",
+   "cat": "drill",
+   "en": "Kick",
+   "ar": "اندفاع (دخول سوائل للبئر)",
+   "def": "When oil, gas or water from the rock suddenly flows into the well.",
+   "exp": "لما سوائل أو غاز من الطبقة تدخل للبئر فجأة. إذا ما انسيطر عليه يصير انفجار (blowout).",
+   "ex": "The driller saw a kick and shut in the well immediately.",
+   "ex_ar": "الحفّار شاف اندفاع وسدّ البئر فوراً."
+  },
+  {
+   "id": "reservoir",
+   "cat": "drill",
+   "en": "Reservoir",
+   "ar": "المكمن",
+   "def": "The rock layer underground that holds the oil or gas.",
+   "exp": "الطبقة الصخرية تحت الأرض اللي بيها النفط أو الغاز، مو بحيرة مثل ما الناس تتخيل.",
+   "ex": "This reservoir is about three thousand meters deep.",
+   "ex_ar": "هذا المكمن عمقه تقريباً ثلاث آلاف متر."
+  },
+  {
+   "id": "formation",
+   "cat": "drill",
+   "en": "Formation",
+   "ar": "التكوين (الطبقة الصخرية)",
+   "def": "A layer of rock with its own name and features.",
+   "exp": "طبقة صخرية إلها اسم وصفات خاصة. مثلاً بالبصرة تسمع \"Mishrif formation\".",
+   "ex": "We reached the Mishrif formation at two thousand meters.",
+   "ex_ar": "وصلنا لتكوين المشرف على عمق ألفين متر."
+  },
+  {
+   "id": "seismic-survey",
+   "cat": "drill",
+   "en": "Seismic survey",
+   "ar": "المسح الزلزالي",
+   "def": "Sending sound waves into the ground to make a picture of the rock layers.",
+   "exp": "يدزّون موجات صوتية للأرض ويسجلون رجوعها، حتى يرسمون شكل الطبقات ويعرفون وين يحفرون.",
+   "ex": "The seismic survey showed a new structure in the east.",
+   "ex_ar": "المسح الزلزالي بيّن تركيب جديد بالجهة الشرقية."
+  },
+  {
+   "id": "crude-oil",
+   "cat": "prod",
+   "en": "Crude oil",
+   "ar": "النفط الخام",
+   "def": "Oil as it comes out of the ground, before refining.",
+   "exp": "النفط مثل ما يطلع من الأرض، قبل لا يتكرر ويصير بانزين وگاز وغيرها.",
+   "ex": "Basra Medium is a type of Iraqi crude oil.",
+   "ex_ar": "البصرة المتوسط نوع من النفط الخام العراقي."
+  },
+  {
+   "id": "barrel",
+   "cat": "prod",
+   "en": "Barrel (bbl)",
+   "ar": "برميل",
+   "def": "The unit for measuring oil: about 159 liters.",
+   "exp": "وحدة قياس النفط، تقريباً 159 لتر. يكتبوها bbl، و bpd يعني برميل باليوم.",
+   "ex": "The field produces two hundred thousand barrels per day.",
+   "ex_ar": "الحقل ينتج مئتين ألف برميل باليوم.",
+   "say": "Barrel."
+  },
+  {
+   "id": "wellhead",
+   "cat": "prod",
+   "en": "Wellhead",
+   "ar": "رأس البئر",
+   "def": "The equipment at the top of the well, at the surface.",
+   "exp": "المعدات اللي فوك البئر على سطح الأرض، منها يسيطرون على الضغط ويوصلون الخطوط.",
+   "ex": "Check the pressure at the wellhead before you open the valve.",
+   "ex_ar": "افحص الضغط عند رأس البئر قبل لا تفتح الصمام."
+  },
+  {
+   "id": "flow-rate",
+   "cat": "prod",
+   "en": "Flow rate",
+   "ar": "معدل التدفق",
+   "def": "How much oil, gas or water passes in a certain time.",
+   "exp": "شكد نفط أو غاز أو ماي يمرّ خلال وقت معيّن، مثلاً برميل باليوم.",
+   "ex": "The flow rate dropped after we closed the second well.",
+   "ex_ar": "معدل التدفق نزل بعد ما سدّينا البئر الثاني."
+  },
+  {
+   "id": "separator",
+   "cat": "prod",
+   "en": "Separator",
+   "ar": "الفاصل (جهاز الفصل)",
+   "def": "A vessel that separates oil, gas and water from each other.",
+   "exp": "خزان يفصل النفط عن الغاز والماي اللي يطلعون ويّاه من البئر.",
+   "ex": "The separator level is high, please check it.",
+   "ex_ar": "مستوى الفاصل عالي، رجاءً افحصه."
+  },
+  {
+   "id": "associated-gas",
+   "cat": "prod",
+   "en": "Associated gas",
+   "ar": "الغاز المصاحب",
+   "def": "Natural gas that comes out with the oil.",
+   "exp": "الغاز اللي يطلع ويّا النفط. هواية منه بالعراق ينحرق، وهسه أكو مشاريع حتى يستفادون منه.",
+   "ex": "The new plant will process associated gas instead of flaring it.",
+   "ex_ar": "المعمل الجديد راح يعالج الغاز المصاحب بدل لا ينحرق."
+  },
+  {
+   "id": "flaring",
+   "cat": "prod",
+   "en": "Flaring",
+   "ar": "حرق الغاز (الشعلة)",
+   "def": "Burning gas that cannot be used or stored.",
+   "exp": "حرق الغاز اللي ما يكدرون يستفادون منه. هي الشعلات اللي تشوفها بالحقول.",
+   "ex": "The company plans to reduce flaring by fifty percent.",
+   "ex_ar": "الشركة ناوية تقلّل حرق الغاز خمسين بالمية."
+  },
+  {
+   "id": "valve",
+   "cat": "prod",
+   "en": "Valve",
+   "ar": "صمام",
+   "def": "A part that opens, closes or controls the flow in a pipe.",
+   "exp": "القطعة اللي تفتح وتسد وتتحكم بالجريان بالأنبوب. تسمع \"open the valve\" و\"close the valve\" كل يوم.",
+   "ex": "Close the valve slowly to avoid a pressure surge.",
+   "ex_ar": "سدّ الصمام شوية شوية حتى ما يصير ارتفاع مفاجئ بالضغط."
+  },
+  {
+   "id": "pressure-gauge",
+   "cat": "prod",
+   "en": "Pressure gauge",
+   "ar": "مقياس الضغط (الگيج)",
+   "def": "A small instrument that shows the pressure in a line or vessel.",
+   "exp": "العدّاد اللي يبيّن الضغط بالخط أو الخزان. بالحقل يكولون \"الگيج\".",
+   "ex": "The pressure gauge reads 500 psi.",
+   "ex_ar": "مقياس الضغط يقرأ خمسمية psi.",
+   "say_ex": "The pressure gauge reads five hundred P S I."
+  },
+  {
+   "id": "water-injection",
+   "cat": "prod",
+   "en": "Water injection",
+   "ar": "حقن الماء",
+   "def": "Pumping water into the reservoir to keep the pressure up and push more oil out.",
+   "exp": "يضخّون ماي للمكمن حتى يبقى الضغط عالي ويدفع نفط أكثر للآبار.",
+   "ex": "Water injection helped the field keep its production.",
+   "ex_ar": "حقن الماء ساعد الحقل يحافظ على إنتاجه."
+  },
+  {
+   "id": "pipeline",
+   "cat": "ref",
+   "en": "Pipeline",
+   "ar": "خط الأنابيب",
+   "def": "A long line of pipes that moves oil or gas from one place to another.",
+   "exp": "خط أنابيب طويل ينقل النفط أو الغاز من الحقل للمستودعات أو الميناء.",
+   "ex": "The pipeline carries crude oil to the export terminal.",
+   "ex_ar": "خط الأنابيب ينقل النفط الخام لميناء التصدير."
+  },
+  {
+   "id": "storage-tank",
+   "cat": "ref",
+   "en": "Storage tank",
+   "ar": "خزان",
+   "def": "A large container for keeping oil or products.",
+   "exp": "الخزانات الكبيرة اللي يخزنون بيها النفط أو المنتجات قبل النقل أو التصدير.",
+   "ex": "Tank number three is almost full.",
+   "ex_ar": "الخزان رقم ثلاثة تقريباً مليان."
+  },
+  {
+   "id": "refinery",
+   "cat": "ref",
+   "en": "Refinery",
+   "ar": "مصفى",
+   "def": "A plant that turns crude oil into fuel and other products.",
+   "exp": "المعمل اللي يحوّل النفط الخام لبانزين وگاز وزيوت وغيرها.",
+   "ex": "The refinery stopped one unit for maintenance.",
+   "ex_ar": "المصفى وقّف وحدة من وحداته للصيانة."
+  },
+  {
+   "id": "hse",
+   "cat": "hse",
+   "en": "HSE",
+   "ar": "الصحة والسلامة والبيئة",
+   "def": "Health, Safety and Environment: the rules and team that keep people and nature safe.",
+   "exp": "اختصار Health, Safety and Environment، وهو القسم والقواعد اللي تحمي العمّال والبيئة.",
+   "ex": "Every visitor must attend an HSE induction first.",
+   "ex_ar": "كل زائر لازم يحضر تعريف السلامة أولاً.",
+   "say": "H, S, E.",
+   "say_ex": "Every visitor must attend an H S E induction first."
+  },
+  {
+   "id": "ppe",
+   "cat": "hse",
+   "en": "PPE",
+   "ar": "معدات الحماية الشخصية",
+   "def": "Personal Protective Equipment: helmet, gloves, glasses, boots and coveralls.",
+   "exp": "الخوذة والكفوف والنظارات والبسطال واللبس. بدونها ما تدخل الموقع.",
+   "ex": "No PPE, no entry.",
+   "ex_ar": "بدون معدات حماية، ممنوع الدخول.",
+   "say": "P, P, E.",
+   "say_ex": "No P P E, no entry."
+  },
+  {
+   "id": "permit-to-work",
+   "cat": "hse",
+   "en": "Permit to work (PTW)",
+   "ar": "تصريح العمل",
+   "def": "A written approval you need before doing dangerous work.",
+   "exp": "ورقة موافقة لازم تاخذها قبل أي شغل خطر، مثل اللحام أو الدخول للخزانات.",
+   "ex": "You need a hot work permit before you start welding.",
+   "ex_ar": "تحتاج تصريح عمل ساخن قبل لا تبدي باللحام.",
+   "say": "Permit to work."
+  },
+  {
+   "id": "h2s",
+   "cat": "hse",
+   "en": "H2S (hydrogen sulfide)",
+   "ar": "كبريتيد الهيدروجين",
+   "def": "A very toxic gas that smells like rotten eggs at low levels.",
+   "exp": "غاز سام جداً، ريحته مثل البيض الخايس. بالتركيز العالي يقتل حاسة الشم فما تحس بيه، فلازم جهاز كشف.",
+   "ex": "If the H2S alarm sounds, go upwind to the muster point.",
+   "ex_ar": "إذا رنّ إنذار الغاز السام، روح عكس الهوا لنقطة التجمّع.",
+   "say": "H, two, S. Hydrogen sulfide.",
+   "say_ex": "If the H, two, S alarm sounds, go upwind to the muster point."
+  },
+  {
+   "id": "toolbox-talk",
+   "cat": "hse",
+   "en": "Toolbox talk",
+   "ar": "اجتماع السلامة القصير",
+   "def": "A short safety meeting before the work starts.",
+   "exp": "اجتماع قصير قبل الشغل يحجون بيه عن المخاطر وشنو راح يسوون اليوم.",
+   "ex": "We discussed lifting operations in this morning's toolbox talk.",
+   "ex_ar": "حجينا عن عمليات الرفع باجتماع السلامة الصبح."
+  },
+  {
+   "id": "upstream",
+   "cat": "work",
+   "en": "Upstream",
+   "ar": "قطاع المنبع (الاستكشاف والإنتاج)",
+   "def": "The part of the industry that finds and produces oil and gas.",
+   "exp": "كل شي من البحث عن النفط لحد ما يطلع من البئر: استكشاف وحفر وإنتاج.",
+   "ex": "I have five years of experience in upstream operations.",
+   "ex_ar": "عندي خمس سنين خبرة بعمليات المنبع."
+  },
+  {
+   "id": "downstream",
+   "cat": "work",
+   "en": "Downstream",
+   "ar": "قطاع المصب (التكرير والتوزيع)",
+   "def": "The part of the industry that refines, sells and delivers the products.",
+   "exp": "كل شي بعد الإنتاج: التكرير والتوزيع والبيع، لحد ما يوصل البانزين للسيارة.",
+   "ex": "She moved from upstream to a downstream job at the refinery.",
+   "ex_ar": "انتقلت من المنبع لشغل بالمصب بالمصفى."
+  },
+  {
+   "id": "shutdown",
+   "cat": "work",
+   "en": "Shutdown",
+   "ar": "إيقاف (توقف للصيانة)",
+   "def": "Stopping a plant or unit, often for planned maintenance.",
+   "exp": "إيقاف المعمل أو الوحدة، غالباً للصيانة المخططة. يكولون \"planned shutdown\".",
+   "ex": "The plant has a planned shutdown in March.",
+   "ex_ar": "المعمل عنده توقف مخطط بشهر آذار."
+  },
+  {
+   "id": "rotation",
+   "cat": "work",
+   "en": "Rotation",
+   "ar": "نظام المناوبة",
+   "def": "Your work schedule: days at the site, then days off.",
+   "exp": "نظام الدوام: أيام بالموقع وبعدها أيام إجازة، مثل 28 بـ28.",
+   "ex": "I work a 28/28 rotation.",
+   "ex_ar": "أشتغل بنظام ثمانية وعشرين يوم شغل وثمانية وعشرين إجازة.",
+   "say_ex": "I work a twenty-eight, twenty-eight rotation."
+  },
+  {
+   "id": "contractor",
+   "cat": "work",
+   "en": "Contractor",
+   "ar": "المقاول (الشركة المتعاقدة)",
+   "def": "A company or person hired to do a job for the main company.",
+   "exp": "الشركة أو الشخص اللي تتعاقد ويّاه الشركة الرئيسية حتى يسوي شغلة معيّنة.",
+   "ex": "The drilling contractor provides the rig and the crew.",
+   "ex_ar": "مقاول الحفر يوفّر الحفّارة والطاقم."
+  }
+ ]
+}
