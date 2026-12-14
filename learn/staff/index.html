@@ -91,6 +91,7 @@ tr:last-child td{border-bottom:0}
     <button role="tab" data-t="st">الطلاب</button>
     <button role="tab" data-t="leads">المسجلين والحجوزات</button>
     <button role="tab" data-t="lvl">اختبار المستوى</button>
+    <button role="tab" data-t="wb">بنك الكلمات</button>
     <button role="tab" data-t="codes">أكواد التفعيل</button>
     <button role="tab" data-t="lib">الفيديوهات</button>
     <button role="tab" data-t="pay" id="tabPay" hidden>المدفوعات<span class="n" id="nPay" hidden>0</span></button>
@@ -164,6 +165,12 @@ tr:last-child td{border-bottom:0}
     <p class="muted small" style="margin:0">رابط الاختبار: <b class="en">mustafasalah.net/test/</b>. حط بعده <span class="en">?src=</span> واسم المصدر، مثل <span class="en">/test/?src=ig-ad1</span></p>
     <div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>المستوى</th><th>النتيجة</th><th>المصدر</th><th>سوّاه</th><th></th></tr></thead><tbody id="lvlBody"></tbody></table></div>
     <div class="pager" id="lvlPager" hidden></div>
+  </section>
+
+  <section id="t-wb" hidden class="stack">
+    <div class="hd"><h2 style="font-size:1.15rem">المسجلين ببنك الكلمات</h2><div class="row"><span class="muted small" id="wbCount"></span><button class="btn sm ghost" id="wbCsv">⬇︎ Excel (CSV)</button></div></div>
+    <p class="muted small" style="margin:0">الرابط: <b class="en">mustafasalah.net/words/</b>. حط بعده <span class="en">?src=</span> واسم المصدر، مثل <span class="en">/words/?src=ig-reel</span></p>
+    <div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الإيميل</th><th>الاختصاص</th><th>المصدر</th><th>سجّل</th><th>زيارات</th><th></th></tr></thead><tbody id="wbBody"></tbody></table></div>
   </section>
 
   <section id="t-codes" hidden class="stack">
@@ -283,14 +290,14 @@ tr:last-child td{border-bottom:0}
   function openTab(t) {
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
     const sec = t === 'msg' ? 'hw' : t;                  // messages use the homework list, filtered to the students' messages
-    ['hw', 'st', 'leads', 'lvl', 'codes', 'lib', 'pay', 'gu', 'feed', 'chg', 'fb'].forEach(x => { $('t-' + x).hidden = x !== sec; });
+    ['hw', 'st', 'leads', 'lvl', 'wb', 'codes', 'lib', 'pay', 'gu', 'feed', 'chg', 'fb'].forEach(x => { $('t-' + x).hidden = x !== sec; });
     if (sec !== 'hw') $('bulkFab').hidden = true;
     if (sec === 'hw') {
       hwKind = t === 'msg' ? 'notes' : 'hw';
       $('hwHead').textContent = t === 'msg' ? 'رسائل الطلاب' : 'الواجبات';
       $('segPending').textContent = t === 'msg' ? 'تنتظر رد' : 'تنتظر التصحيح';
     }
-    ({ hw: loadHw, msg: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, codes: loadCodes, lib: loadLib, pay: loadPay, gu: loadGu, feed: loadFeed, chg: loadChg, fb: loadFb })[t]();
+    ({ hw: loadHw, msg: loadHw, st: loadSt, leads: loadLeads, lvl: loadLvl, wb: loadWb, codes: loadCodes, lib: loadLib, pay: loadPay, gu: loadGu, feed: loadFeed, chg: loadChg, fb: loadFb })[t]();
   }
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
     hwStatus = b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadHw();
@@ -626,6 +633,26 @@ tr:last-child td{border-bottom:0}
     let r; try { r = await call('/api/staff/level-tests?all=1', { token }); } catch (x) { return out(x); }
     csvDownload('level-tests.csv', [['name', 'phone', 'level', 'score', 'total', 'source', 'status', 'taken_at']].concat(
       r.tests.map(t => [t.name, '+' + t.phone, t.level, t.score, t.total, t.source || '', t.status, t.created_at])));
+  };
+
+  // ---------- words bank sign-ups ----------
+  const WB_MAJOR = { 'oil-gas': 'النفط والغاز', dentistry: 'طب الأسنان', 'computer-science': 'علوم الحاسوب', engineering: 'الهندسة' };
+  const wbMajors = m => (m || '').split(',').filter(Boolean).map(x => WB_MAJOR[x] || x).join('، ');
+  async function loadWb() {
+    let r; try { r = await call('/api/staff/words', { token }); } catch (x) { return out(x); }
+    $('wbCount').textContent = r.total + ' شخص';
+    $('wbBody').innerHTML = r.signups.map(w => {
+      const text = `هلا ${w.name.split(' ')[0]} 👋 شفنا سجّلت ببنك الكلمات (${wbMajors(w.majors)}). تحب نحچي وياك عن كورس Speak 360 وشلون يساعدك تحچي إنكليزي بشغلك؟`;
+      return `<tr><td><b>${esc(w.name)}</b><div class="muted small en" style="text-align:right">+${esc(w.phone)}</div></td>
+        <td class="en small">${esc(w.email)}</td><td class="small">${esc(wbMajors(w.majors))}</td><td class="en small">${esc(w.source || '')}</td>
+        <td class="small">${when(w.created_at)}</td><td class="small">${w.visits}</td>
+        <td><a class="btn sm y" href="https://wa.me/${w.phone}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">واتساب</a></td></tr>`;
+    }).join('') || '<tr><td colspan="7" class="muted">ماكو أحد بعد.</td></tr>';
+  }
+  $('wbCsv').onclick = async () => {
+    let r; try { r = await call('/api/staff/words', { token }); } catch (x) { return out(x); }
+    csvDownload('words-bank.csv', [['name', 'phone', 'email', 'majors', 'source', 'visits', 'signed_up', 'last_seen']].concat(
+      r.signups.map(w => [w.name, '+' + w.phone, w.email, w.majors || '', w.source || '', w.visits, w.created_at, w.last_seen_at])));
   };
 
   // ---------- codes ----------

@@ -6,7 +6,7 @@
 <title>بنك الكلمات — أهم كلمات اختصاصك بالإنكليزي | مصطفى صلاح</title>
 <meta name="description" content="أهم الكلمات الإنكليزية باختصاصك: معناها بالعراقي، ترجمتها، جملة من الشغل، وصوت بريطاني وأمريكي. مجاناً.">
 <meta property="og:title" content="بنك الكلمات — أهم كلمات اختصاصك بالإنكليزي">
-<meta property="og:description" content="اختار اختصاصك واسمع أهم كلماته، وجرّب تحجيها. مجاناً.">
+<meta property="og:description" content="اختار اختصاصك واسمع أهم كلماته، واطبعها. مجاناً.">
 <meta property="og:image" content="https://mustafasalah.net/og-image.jpg">
 <meta property="og:locale" content="ar_IQ">
 <link rel="icon" href="/favicon.svg">
@@ -84,11 +84,25 @@ a{color:inherit}
 .ex .s{display:flex;gap:8px;align-items:flex-start;direction:ltr}
 .ex .s p{margin:0;font:500 1rem/1.55 var(--latin);flex:1;min-width:0}
 .ex .t{margin:0;color:var(--muted);font-size:.9rem}
-.say{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{border:1.5px solid var(--line-2);background:var(--card);border-radius:10px;padding:6px 12px;font-size:.88rem;font-weight:600}
-.btn.rec{border-color:var(--red);color:var(--red)}
-.btn.y{background:var(--yellow);border-color:var(--yellow)}
-.say .note{font-size:.82rem;color:var(--muted)}
+.btn{border:1.5px solid var(--line-2);background:var(--card);border-radius:12px;padding:8px 12px;font-size:.88rem;font-weight:600;white-space:nowrap}
+.hi{font-size:.85rem;color:var(--muted)}
+
+/* sign-up gate */
+.gate{background:var(--card);border:2px solid var(--yellow);border-radius:20px;padding:20px;display:grid;gap:12px;box-shadow:var(--shadow)}
+.gate h3{font:900 1.25rem/1.4 var(--display);margin:0}
+.gate p{margin:0;color:var(--ink-2)}
+.gate form{display:grid;gap:10px}
+.gate label{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+.gate input{font:inherit;border:1.5px solid var(--line-2);border-radius:12px;padding:10px 12px;background:#fff;width:100%;min-width:0}
+.gate input:focus{outline:2px solid var(--yellow);border-color:var(--ink)}
+.gate input[type=tel],.gate input[type=email]{direction:ltr;text-align:right}
+.gate .err{color:var(--red);font-size:.88rem;min-height:1.2em}
+.gate button{background:var(--black);color:#fff;border:0;border-radius:12px;padding:12px;font:800 1rem/1 var(--display)}
+.gate button:disabled{opacity:.6}
+.gate small{color:var(--muted)}
+.locked{position:relative}
+.locked .word{filter:blur(5px);opacity:.6;pointer-events:none;user-select:none}
+.print-head{display:none}
 .empty{text-align:center;color:var(--muted);padding:30px 0}
 
 /* cta */
@@ -97,7 +111,30 @@ a{color:inherit}
 .cta p{margin:0;color:#cfcfcf}
 .cta a{justify-self:start;background:var(--yellow);color:var(--black);text-decoration:none;font:800 1rem/1 var(--display);border-radius:12px;padding:12px 18px;margin-top:6px}
 footer{color:var(--muted);font-size:.82rem;padding-block:0 calc(26px + env(safe-area-inset-bottom,0px));text-align:center}
-@media (min-width:700px){.list{grid-template-columns:1fr 1fr}}
+@media (min-width:700px){.list{grid-template-columns:1fr 1fr}.gate,.locked{grid-column:1/-1}}
+
+/* printing: a clean A4 handout of the words on screen (current section and search) */
+@page{size:A4;margin:14mm 12mm}
+@media print{
+  body{background:#fff;font-size:10.5pt;line-height:1.5}
+  .top,.tools,.cta,footer,.play,.cat,.gate,.locked,#stagingBar{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .print-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+  .print-head b{font:900 15pt/1.3 var(--display)}
+  .print-head span{font-size:9pt;color:#444}
+  .list{display:block;columns:2;column-gap:10mm;padding:0}
+  .word{display:block;break-inside:avoid;box-shadow:none;border:0;border-bottom:1px solid #ccc;border-radius:0;padding:0 0 6px;margin:0 0 7px}
+  .head{display:block}
+  .term h2{font-size:12.5pt}
+  .ar{font-size:10.5pt}
+  .exp{font-size:9.5pt}
+  .def{display:none}
+  .ex{background:none;padding:2px 0 0;gap:0}
+  .ex .s p{font-size:9.5pt;font-weight:600}
+  .ex .t{font-size:9pt}
+  .print-foot{display:block!important;margin-top:8px;font-size:8.5pt;color:#555;text-align:center}
+}
+.print-foot{display:none}
 </style>
 </head>
 <body>
@@ -106,7 +143,7 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 calc(26px + env(safe-
     <div class="bar"><a class="brand" href="/"><i></i>مصطفى صلاح</a><span class="free">مجاني للكل</span></div>
     <div class="hero">
       <h1>بنك الكلمات: <b>أهم كلمات اختصاصك</b></h1>
-      <p>اختار اختصاصك. لكل كلمة: معناها بالعراقي، الترجمة، جملة من الشغل، وصوت بريطاني أو أمريكي. واسمعها وجرّب تحجيها.</p>
+      <p>اختار اختصاصك. لكل كلمة: معناها بالعراقي، الترجمة، جملة من الشغل، وصوت بريطاني أو أمريكي. وتكدر تطبعها.</p>
     </div>
     <div class="majors" id="majors"></div>
   </div>
@@ -116,12 +153,15 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 calc(26px + env(safe-
   <div class="row">
     <label class="search"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="دوّر على كلمة، بالإنكليزي أو العربي" autocomplete="off"></label>
     <div class="acc" role="group" aria-label="اللهجة"><button type="button" data-acc="uk" class="on">🇬🇧 بريطاني</button><button type="button" data-acc="us">🇺🇸 أمريكي</button></div>
+    <button type="button" class="btn" id="printBtn" hidden>🖨️ اطبع</button>
   </div>
   <div class="chips" id="chips"></div>
 </div></div>
 
 <main class="wrap">
+  <div class="print-head"><b id="phTitle">بنك الكلمات</b><span>mustafasalah.net/words · كورس مصطفى صلاح</span></div>
   <div class="list" id="list"></div>
+  <div class="print-foot">بنك الكلمات من كورس مصطفى صلاح · اسمع نطق كل كلمة على mustafasalah.net/words</div>
   <section class="cta">
     <h3>تعرف الكلمات، بس تكدر تحجي بيها؟</h3>
     <p>بكورس Speak 360 تتعلّم تحجي إنكليزي بثقة بـ3 أشهر: فيديوهات قصيرة، واجبات صوتية، ومدرب يصححلك كل يوم.</p>
@@ -130,6 +170,7 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 calc(26px + env(safe-
 </main>
 <footer class="wrap">بنك الكلمات من كورس مصطفى صلاح · ما راح تحفظ، راح تحجي</footer>
 
+<script src="/learn/config.js"></script>
 <script>
 (function(){
   var MAJORS = [
@@ -142,7 +183,22 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 calc(26px + env(safe-
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
                 set: function(k, v){ try { localStorage.setItem(k, v); } catch(e){} } };
-  var state = { major: null, data: null, cat: 'all', q: '', acc: store.get('wb-acc') === 'us' ? 'us' : 'uk' };
+  var state = { major: null, data: null, cat: 'all', q: '', acc: store.get('wb-acc') === 'us' ? 'us' : 'uk',
+                token: store.get('wb-token'), name: store.get('wb-name') || '' };
+  var API = (window.LEARN_API || '').replace(/\/$/, ''), TEASER = 3;
+  var SRC = (new URLSearchParams(location.search).get('src') || 'direct').replace(/[^\w\-.]/g, '').slice(0, 60);
+  function post(path, body){
+    return fetch(API + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ d._status = r.status; return d; }); });
+  }
+  var checked = {};
+  function check(){                       // once per major per visit: is the saved sign-up still known?
+    if (!state.token || checked[state.major]) return;
+    checked[state.major] = true;
+    post('/api/words/me', {token: state.token, major: state.major}).then(function(d){
+      if (d._status === 401) { state.token = null; store.set('wb-token', ''); drawTools(); drawList(); }
+    }).catch(function(){});
+  }
   var audio = new Audio(), playingBtn = null;
 
   function drawMajors(){
@@ -161,7 +217,7 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 calc(26px + env(safe-
     $('list').innerHTML = '<div class="empty">لحظة…</div>';
     $('ctaLink').href = '/learn/free?src=words-' + id;
     fetch('data/' + id + '.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(d){
-      state.data = d; drawChips(); drawList();
+      state.data = d; $('phTitle').textContent = 'بنك الكلمات · ' + d.ar + ' · ' + d.name; drawChips(); drawTools(); drawList(); check();
     }).catch(function(){ $('list').innerHTML = '<div class="empty">ما كدرنا نحمّل الكلمات. حدّث الصفحة.</div>'; });
   }
 
@@ -179,12 +235,16 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 calc(26px + env(safe-
   function drawList(){
     var d = state.data, cats = {}, q = norm(state.q.trim());
     d.cats.forEach(function(c){ cats[c.id] = c.ar; });
+    if (!state.token) { drawGate(d, cats); return; }
     var ws = d.words.filter(function(w){
       if (state.cat !== 'all' && w.cat !== state.cat) return false;
       return !q || norm(w.en + ' ' + w.ar + ' ' + w.exp + ' ' + w.def).indexOf(q) >= 0;
     });
+    $('printBtn').textContent = '🖨️ اطبع (' + ws.length + ')';
     if (!ws.length) { $('list').innerHTML = '<div class="empty">ما لكينا هالكلمة. جرّب كلمة ثانية.</div>'; return; }
-    $('list').innerHTML = ws.map(function(w){
+    $('list').innerHTML = ws.map(function(w){ return card(w, cats); }).join('');
+  }
+  function card(w, cats){
       return '<article class="word" id="w-' + w.id + '" data-id="' + w.id + '">' +
         '<div class="head"><div class="term"><button type="button" class="play" data-a="' + w.id + '" aria-label="اسمع الكلمة">🔊</button><h2>' + esc(w.en) + '</h2></div>' +
         '<span class="cat">' + esc(cats[w.cat]) + '</span></div>' +
@@ -193,10 +253,40 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 calc(26px + env(safe-
         '<p class="def en">' + esc(w.def) + '</p>' +
         '<div class="ex"><div class="s"><button type="button" class="play sm" data-a="' + w.id + '-ex" aria-label="اسمع الجملة">🔊</button><p>' + esc(w.ex) + '</p></div>' +
         '<p class="t">' + esc(w.ex_ar) + '</p></div>' +
-        '<div class="say"><button type="button" class="btn rec" data-rec="' + w.id + '">🎙️ جرّب تحجي الجملة</button><span class="note"></span></div>' +
         '</article>';
-    }).join('');
   }
+  function drawGate(d, cats){
+    var ws = d.words, show = ws.slice(0, TEASER), rest = ws.slice(TEASER, TEASER + 2);
+    $('list').innerHTML = show.map(function(w){ return card(w, cats); }).join('') +
+      '<section class="gate" id="gate"><h3>شوف كل الـ' + ws.length + ' كلمة ببلاش</h3>' +
+      '<p>سجّل مرة وحدة بس: اسمك ورقمك وإيميلك. بعدها تفتحلك كل الكلمات بكل الاختصاصات، وتكدر تطبعها.</p>' +
+      '<form novalidate><label>الاسم<input name="name" autocomplete="name" maxlength="60" required></label>' +
+      '<label>رقم الموبايل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXXX" required></label>' +
+      '<label>الإيميل<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" required></label>' +
+      '<div class="err" role="alert"></div><button type="submit">افتح كل الكلمات</button>' +
+      '<small>ما ندز رسائل مزعجة. رقمك حتى نكدر نتواصل وياك إذا احتجت مساعدة بالإنكليزي.</small></form></section>' +
+      '<div class="locked" aria-hidden="true">' + rest.map(function(w){ return card(w, cats); }).join('') + '</div>';
+    var f = $('gate').querySelector('form'), err = f.querySelector('.err'), btn = f.querySelector('button');
+    f.addEventListener('submit', function(e){
+      e.preventDefault(); err.textContent = ''; btn.disabled = true; btn.textContent = 'لحظة…';
+      post('/api/words/join', {name: f.elements.name.value, phone: f.elements.phone.value, email: f.elements.email.value, major: state.major, source: SRC})
+        .then(function(r){
+          if (!r.ok) { err.textContent = r.message || 'صار خطأ، جرّب مرة ثانية.'; var el = f.elements[r.error]; if (el && el.focus) el.focus(); return; }
+          state.token = r.token; state.name = r.name; checked[state.major] = true;
+          store.set('wb-token', r.token); store.set('wb-name', r.name);
+          drawTools(); drawList(); window.scrollTo({top: $('list').getBoundingClientRect().top + scrollY - 120, behavior: 'smooth'});
+        })
+        .catch(function(){ err.textContent = 'ما كدرنا نوصل للسيرفر. تأكد من الإنترنت وجرّب مرة ثانية.'; })
+        .then(function(){ btn.disabled = false; btn.textContent = 'افتح كل الكلمات'; });
+    });
+  }
+  function drawTools(){
+    var on = !!state.token;
+    $('printBtn').hidden = !on;
+    document.querySelector('.search').hidden = !on;
+    $('chips').hidden = !on;
+  }
+  $('printBtn').addEventListener('click', function(){ stop(); window.print(); });
   $('q').addEventListener('input', function(){ state.q = this.value; drawList(); });
 
   // accent
@@ -216,35 +306,8 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 calc(26px + env(safe-
     return audio.play().catch(function(){ if (btn) btn.classList.remove('playing'); });
   }
   $('list').addEventListener('click', function(e){
-    var p = e.target.closest('.play'); if (p) { if (playingBtn === p) stop(); else play(src(p.dataset.a), p); return; }
-    var r = e.target.closest('[data-rec]'); if (r) record(r);
+    var p = e.target.closest('.play'); if (p) { if (playingBtn === p) stop(); else play(src(p.dataset.a), p); }
   });
-
-  // say it: record yourself, then hear the model and your voice back to back
-  var rec = null;
-  function record(btn){
-    var box = btn.parentNode, note = box.querySelector('.note'), id = btn.dataset.rec;
-    if (rec && rec.btn === btn) { rec.mr.stop(); return; }
-    if (rec) rec.mr.stop();
-    if (!navigator.mediaDevices || !window.MediaRecorder) { note.textContent = 'متصفحك ما يدعم التسجيل. جرّب كروم أو سفاري.'; return; }
-    navigator.mediaDevices.getUserMedia({audio: true}).then(function(stream){
-      var chunks = [], mr = new MediaRecorder(stream);
-      rec = {mr: mr, btn: btn};
-      mr.ondataavailable = function(ev){ if (ev.data.size) chunks.push(ev.data); };
-      mr.onstop = function(){
-        stream.getTracks().forEach(function(t){ t.stop(); });
-        rec = null; btn.textContent = '🎙️ سجّل مرة ثانية'; btn.classList.remove('y');
-        var url = URL.createObjectURL(new Blob(chunks, {type: mr.mimeType || 'audio/webm'}));
-        box.querySelectorAll('.cmp').forEach(function(x){ x.remove(); });
-        var a = document.createElement('button'); a.type = 'button'; a.className = 'btn cmp'; a.textContent = '▶️ الأصل وبعده صوتك';
-        a.onclick = function(){ play(src(id + '-ex'), null).then(function(){ audio.onended = function(){ play(url, null); }; }); };
-        box.insertBefore(a, note); note.textContent = 'قارن نطقك بالأصل. تسجيلك يبقى بجهازك بس.';
-        a.click();
-      };
-      mr.start(); stop();
-      btn.textContent = '⏹️ وقّف التسجيل'; btn.classList.add('y'); note.textContent = 'اقرا الجملة بصوت عالي…';
-    }).catch(function(){ note.textContent = 'لازم تسمح للمايك حتى تسجّل.'; });
-  }
 
   function route(){
     var id = (location.hash || '').replace('#', '');
