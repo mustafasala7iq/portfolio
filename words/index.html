@@ -175,9 +175,9 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 calc(26px + env(safe-
 (function(){
   var MAJORS = [
     {id:'oil-gas', ar:'النفط والغاز', en:'Oil & Gas', ic:'🛢️'},
-    {id:'dentistry', ar:'طب الأسنان', en:'Dentistry', ic:'🦷', soon:true},
-    {id:'computer-science', ar:'علوم الحاسوب', en:'Computer Science', ic:'💻', soon:true},
-    {id:'engineering', ar:'الهندسة', en:'Engineering', ic:'🏗️', soon:true}
+    {id:'dentistry', ar:'طب الأسنان', en:'Dentistry', ic:'🦷'},
+    {id:'computer-science', ar:'علوم الحاسوب', en:'Computer Science', ic:'💻'},
+    {id:'engineering', ar:'الهندسة', en:'Engineering', ic:'🏗️'}
   ];
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };

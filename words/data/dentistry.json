@@ -1,0 +1,385 @@
+{
+ "id": "dentistry",
+ "name": "Dentistry",
+ "ar": "طب الأسنان",
+ "icon": "🦷",
+ "cats": [
+  {
+   "id": "anat",
+   "ar": "السن وأجزاؤه"
+  },
+  {
+   "id": "diag",
+   "ar": "الفحص والتشخيص"
+  },
+  {
+   "id": "treat",
+   "ar": "العلاجات"
+  },
+  {
+   "id": "tools",
+   "ar": "الأدوات والمواد"
+  },
+  {
+   "id": "clinic",
+   "ar": "ويّا المريض"
+  }
+ ],
+ "words": [
+  {
+   "id": "enamel",
+   "cat": "anat",
+   "en": "Enamel",
+   "ar": "المينا",
+   "def": "The hard white outer layer that covers the crown of the tooth.",
+   "exp": "الطبقة البيضاء القوية اللي تغطي السن من برّه. أقوى مادة بجسم الإنسان، بس ما تتجدد إذا انكسرت.",
+   "ex": "Acidic drinks can wear away the enamel over time.",
+   "ex_ar": "المشروبات الحامضية تكدر تآكل المينا ويّا الوقت."
+  },
+  {
+   "id": "dentin",
+   "cat": "anat",
+   "en": "Dentin",
+   "ar": "العاج",
+   "def": "The yellowish layer under the enamel that makes up most of the tooth.",
+   "exp": "الطبقة الصفرة اللي تحت المينا، وهي أغلب جسم السن. إذا انكشفت تصير حساسية.",
+   "ex": "The decay has reached the dentin, so you need a filling.",
+   "ex_ar": "التسوس وصل للعاج، فتحتاج حشوة."
+  },
+  {
+   "id": "pulp",
+   "cat": "anat",
+   "en": "Pulp",
+   "ar": "اللب (العصب)",
+   "def": "The soft center of the tooth with nerves and blood vessels.",
+   "exp": "قلب السن الطري، بيه الأعصاب والأوعية الدموية. الناس تسمّيه \"العصب\".",
+   "ex": "The infection has spread to the pulp.",
+   "ex_ar": "الالتهاب وصل للب السن."
+  },
+  {
+   "id": "gums",
+   "cat": "anat",
+   "en": "Gums (gingiva)",
+   "ar": "اللثة",
+   "def": "The pink tissue around the teeth.",
+   "exp": "اللحم الوردي اللي حوالين الأسنان. اسمها العلمي gingiva.",
+   "ex": "Your gums bleed when you brush because of plaque.",
+   "ex_ar": "لثّتك تنزف لما تفرّش بسبب البلاك.",
+   "say": "Gums. Gingiva."
+  },
+  {
+   "id": "molar",
+   "cat": "anat",
+   "en": "Molar",
+   "ar": "الضرس (الطاحن)",
+   "def": "A large flat tooth at the back of the mouth used for chewing.",
+   "exp": "الأضراس العريضة بالخلف اللي نمضغ بيها الأكل.",
+   "ex": "The lower left molar has a deep cavity.",
+   "ex_ar": "الضرس الجوّاني اليسار بيه تسوس عميق."
+  },
+  {
+   "id": "incisor",
+   "cat": "anat",
+   "en": "Incisor",
+   "ar": "السن القاطع",
+   "def": "One of the front teeth used for cutting food.",
+   "exp": "الأسنان الأمامية اللي نقطع بيها الأكل، أربعة فوك وأربعة جوّه.",
+   "ex": "He chipped his upper incisor playing football.",
+   "ex_ar": "انكسرت حافة سنّه القاطع الفوگاني وهو يلعب طوبة."
+  },
+  {
+   "id": "canine",
+   "cat": "anat",
+   "en": "Canine",
+   "ar": "الناب",
+   "def": "The pointed tooth next to the incisors.",
+   "exp": "السن المدبب اللي يم القواطع. جذره أطول جذر بالفم.",
+   "ex": "The canine has the longest root in the mouth.",
+   "ex_ar": "الناب عنده أطول جذر بالفم."
+  },
+  {
+   "id": "wisdom-tooth",
+   "cat": "anat",
+   "en": "Wisdom tooth",
+   "ar": "ضرس العقل",
+   "def": "The last molar at the back, which usually comes in between 17 and 25.",
+   "exp": "آخر ضرس بالخلف، يطلع عادةً بين عمر 17 و25، وهواية مرات ما يلگى مكان فيطلع مايل.",
+   "ex": "Your wisdom tooth is impacted, so it needs to come out.",
+   "ex_ar": "ضرس عقلك منطمر، فلازم ينقلع."
+  },
+  {
+   "id": "cavity",
+   "cat": "diag",
+   "en": "Cavity (caries)",
+   "ar": "التسوس (النخر)",
+   "def": "A hole in the tooth caused by decay.",
+   "exp": "الحفرة اللي يسويها التسوس بالسن. بالعلمي يكولون caries.",
+   "ex": "I can see a small cavity between these two teeth.",
+   "ex_ar": "أشوف تسوس صغير بين هالسنين.",
+   "say": "Cavity. Caries."
+  },
+  {
+   "id": "plaque",
+   "cat": "diag",
+   "en": "Plaque",
+   "ar": "البلاك (اللويحة)",
+   "def": "A soft sticky layer of bacteria that forms on the teeth.",
+   "exp": "طبقة لزجة من البكتريا تتجمع على الأسنان. إذا ما انشالت بالفرشة تتصلّب وتصير جير.",
+   "ex": "Brush twice a day to remove the plaque.",
+   "ex_ar": "فرّش مرتين باليوم حتى تشيل البلاك."
+  },
+  {
+   "id": "tartar",
+   "cat": "diag",
+   "en": "Tartar (calculus)",
+   "ar": "الجير",
+   "def": "Hard deposits on the teeth that form when plaque is not removed.",
+   "exp": "البلاك من يتصلب يصير جير، وهذا ما ينشال بالفرشة، لازم تنظيف عند الطبيب.",
+   "ex": "You have some tartar behind your lower front teeth.",
+   "ex_ar": "عندك شوية جير ورا أسنانك الأمامية الجوّانية.",
+   "say": "Tartar. Calculus."
+  },
+  {
+   "id": "gingivitis",
+   "cat": "diag",
+   "en": "Gingivitis",
+   "ar": "التهاب اللثة",
+   "def": "Inflammation of the gums, often with redness and bleeding.",
+   "exp": "التهاب اللثة: احمرار ونزف وقت التفريش. بالبداية يرجع طبيعي إذا اهتميت بالتنظيف.",
+   "ex": "Gingivitis is reversible if you clean your teeth well.",
+   "ex_ar": "التهاب اللثة يرجع طبيعي إذا نظفت أسنانك زين."
+  },
+  {
+   "id": "periodontitis",
+   "cat": "diag",
+   "en": "Periodontitis",
+   "ar": "التهاب دواعم السن",
+   "def": "Serious gum disease that damages the bone around the teeth.",
+   "exp": "مرحلة أخطر من التهاب اللثة، تأذي العظم اللي ماسك السن، وممكن السن يتخلخل.",
+   "ex": "Untreated periodontitis can make the teeth loose.",
+   "ex_ar": "التهاب دواعم السن إذا ما تعالج يخلّي الأسنان تتخلخل."
+  },
+  {
+   "id": "abscess",
+   "cat": "diag",
+   "en": "Abscess",
+   "ar": "خراج",
+   "def": "A pocket of pus caused by a bacterial infection.",
+   "exp": "تجمّع قيح بسبب التهاب بكتيري، غالباً يسبب ورم ووجع قوي.",
+   "ex": "The swelling in your cheek is from an abscess.",
+   "ex_ar": "الورم اللي بخدّك من خراج."
+  },
+  {
+   "id": "x-ray",
+   "cat": "diag",
+   "en": "X-ray (radiograph)",
+   "ar": "الأشعة (صورة أشعة)",
+   "def": "A picture that shows the inside of the teeth and the bone.",
+   "exp": "صورة تبيّن داخل السن والجذور والعظم. الطبيب يحتاجها قبل علاج العصب أو القلع.",
+   "ex": "Let's take an X-ray to check the root.",
+   "ex_ar": "خلّي ناخذ صورة أشعة حتى نشوف الجذر.",
+   "say": "X-ray. Radiograph."
+  },
+  {
+   "id": "sensitivity",
+   "cat": "diag",
+   "en": "Sensitivity",
+   "ar": "حساسية الأسنان",
+   "def": "A sharp short pain with cold, hot or sweet food.",
+   "exp": "وخزة سريعة لما تاكل أو تشرب شي بارد أو حار أو حلو.",
+   "ex": "Do you feel any sensitivity to cold drinks?",
+   "ex_ar": "تحس بحساسية من المشروبات الباردة؟"
+  },
+  {
+   "id": "filling",
+   "cat": "treat",
+   "en": "Filling",
+   "ar": "حشوة",
+   "def": "Material used to fill a tooth after removing the decay.",
+   "exp": "بعد ما ينشال التسوس، يسدّون المكان بمادة حتى يرجع السن يشتغل طبيعي.",
+   "ex": "The old filling has cracked, so we need to replace it.",
+   "ex_ar": "الحشوة القديمة انفطرت، فلازم نبدّلها."
+  },
+  {
+   "id": "root-canal",
+   "cat": "treat",
+   "en": "Root canal treatment",
+   "ar": "علاج العصب (سحب العصب)",
+   "def": "Removing the infected pulp, cleaning the canals and sealing them.",
+   "exp": "الشي اللي الناس تسمّيه \"سحب عصب\": يشيلون اللب الملتهب، ينظفون القنوات ويسدّوها.",
+   "ex": "This tooth needs root canal treatment, not an extraction.",
+   "ex_ar": "هالسن يحتاج علاج عصب، مو قلع."
+  },
+  {
+   "id": "extraction",
+   "cat": "treat",
+   "en": "Extraction",
+   "ar": "قلع",
+   "def": "Taking a tooth out.",
+   "exp": "قلع السن. يكولون \"simple extraction\" للعادي و\"surgical\" إذا يحتاج جراحة.",
+   "ex": "After the extraction, bite on the gauze for thirty minutes.",
+   "ex_ar": "بعد القلع، عض على الشاش نص ساعة."
+  },
+  {
+   "id": "crown",
+   "cat": "treat",
+   "en": "Crown",
+   "ar": "تاج (تلبيسة)",
+   "def": "A cap that covers the whole tooth to protect it.",
+   "exp": "غطاء يلبس السن كله حتى يحميه، خصوصاً بعد علاج العصب. بالعراق يكولون \"تلبيسة\".",
+   "ex": "We will put a crown on this tooth after the root canal.",
+   "ex_ar": "راح نلبّس هالسن تاج بعد علاج العصب."
+  },
+  {
+   "id": "bridge",
+   "cat": "treat",
+   "en": "Bridge",
+   "ar": "جسر",
+   "def": "A fixed false tooth held by the teeth on both sides of the gap.",
+   "exp": "سن صناعي ثابت مكان سن مقلوع، ماسكينه السنين اللي يمه من الجهتين.",
+   "ex": "A bridge can replace your missing tooth.",
+   "ex_ar": "الجسر يكدر يعوّض السن المقلوع."
+  },
+  {
+   "id": "implant",
+   "cat": "treat",
+   "en": "Implant",
+   "ar": "زراعة",
+   "def": "A metal post placed in the jawbone to hold a false tooth.",
+   "exp": "برغي تيتانيوم ينزرع بعظم الفك ويثبتون فوكه سن صناعي. أقرب شي للسن الطبيعي.",
+   "ex": "The implant needs about three months to heal.",
+   "ex_ar": "الزراعة تحتاج تقريباً ثلث أشهر حتى تلتئم."
+  },
+  {
+   "id": "scaling",
+   "cat": "treat",
+   "en": "Scaling",
+   "ar": "تنظيف الجير",
+   "def": "Cleaning tartar off the teeth with special tools.",
+   "exp": "تنظيف الجير من الأسنان بأدوات خاصة. الناس تكول \"تنظيف أسنان\".",
+   "ex": "I recommend scaling and polishing every six months.",
+   "ex_ar": "أنصحك بتنظيف وتلميع كل ست أشهر."
+  },
+  {
+   "id": "braces",
+   "cat": "treat",
+   "en": "Braces",
+   "ar": "تقويم",
+   "def": "Wires and brackets that move teeth into the right position.",
+   "exp": "أسلاك وقطع صغيرة تنلصك على الأسنان وتعدّلها شوية شوية.",
+   "ex": "You will wear braces for about eighteen months.",
+   "ex_ar": "راح تلبس التقويم تقريباً سنة ونص."
+  },
+  {
+   "id": "veneers",
+   "cat": "treat",
+   "en": "Veneers",
+   "ar": "فينير (قشور تجميلية)",
+   "def": "Thin shells bonded to the front of the teeth to improve their look.",
+   "exp": "قشور رقيقة تنلصك على وجه الأسنان الأمامي حتى يتحسن شكلها ولونها.",
+   "ex": "Veneers can fix the color and shape of your front teeth.",
+   "ex_ar": "الفينير يصلّح لون وشكل أسنانك الأمامية."
+  },
+  {
+   "id": "denture",
+   "cat": "treat",
+   "en": "Denture",
+   "ar": "طقم أسنان",
+   "def": "Removable false teeth.",
+   "exp": "طقم أسنان يتشال ويتركب. يكولون \"full denture\" للكامل و\"partial\" للجزئي.",
+   "ex": "Take out your denture at night and clean it.",
+   "ex_ar": "شيل طقم أسنانك بالليل ونظّفه."
+  },
+  {
+   "id": "local-anesthetic",
+   "cat": "tools",
+   "en": "Local anesthetic",
+   "ar": "تخدير موضعي (البنج)",
+   "def": "A medicine injected to stop pain in one area.",
+   "exp": "إبرة تخدّر منطقة وحدة بس حتى ما تحس بوجع. الناس تكول \"بنج\".",
+   "ex": "You will feel a small pinch from the local anesthetic.",
+   "ex_ar": "راح تحس بوخزة صغيرة من إبرة التخدير."
+  },
+  {
+   "id": "composite",
+   "cat": "tools",
+   "en": "Composite",
+   "ar": "حشوة تجميلية (كومبوزت)",
+   "def": "A tooth-colored filling material.",
+   "exp": "مادة حشوة بلون السن، تنستعمل خصوصاً للأسنان الأمامية لأن ما تبيّن.",
+   "ex": "We will use a composite filling so it matches your tooth color.",
+   "ex_ar": "راح نستعمل حشوة تجميلية حتى تطلع بلون سنّك."
+  },
+  {
+   "id": "impression",
+   "cat": "tools",
+   "en": "Impression",
+   "ar": "طبعة (قالب)",
+   "def": "A mold of the teeth used to make crowns, dentures or braces.",
+   "exp": "قالب لأسنانك ياخذوه بمادة طرية، ومنه يسوّون التلبيسة أو الطقم أو التقويم.",
+   "ex": "We need to take an impression for your new crown.",
+   "ex_ar": "نحتاج ناخذ طبعة حتى نسوّي تلبيستك الجديدة."
+  },
+  {
+   "id": "dental-mirror",
+   "cat": "tools",
+   "en": "Dental mirror",
+   "ar": "مراية الأسنان",
+   "def": "A small mirror on a handle used to see inside the mouth.",
+   "exp": "المراية الصغيرة اللي الطبيب يشوف بيها ورا الأسنان.",
+   "ex": "Please hand me the dental mirror and the probe.",
+   "ex_ar": "رجاءً ناوشني مراية الأسنان والمسبر."
+  },
+  {
+   "id": "open-wide",
+   "cat": "clinic",
+   "en": "Open wide",
+   "ar": "افتح حلگك زين",
+   "def": "What the dentist says to ask the patient to open the mouth fully.",
+   "exp": "أكثر جملة يكولها طبيب الأسنان: يعني افتح حلگك لآخر شي.",
+   "ex": "Open wide, please. This will only take a minute.",
+   "ex_ar": "افتح حلگك زين رجاءً، بس دقيقة."
+  },
+  {
+   "id": "bite-down",
+   "cat": "clinic",
+   "en": "Bite down",
+   "ar": "عُضّ (سكّر على أسنانك)",
+   "def": "Close your teeth together firmly.",
+   "exp": "يعني سكّر أسنانك على بعض، يستعملوها حتى يفحصون الإطباق أو بعد القلع على الشاش.",
+   "ex": "Bite down gently and tell me if it feels high.",
+   "ex_ar": "عض بشويش وكلّي إذا تحس الحشوة عالية."
+  },
+  {
+   "id": "rinse",
+   "cat": "clinic",
+   "en": "Rinse",
+   "ar": "مضمضة",
+   "def": "To wash your mouth with water and spit it out.",
+   "exp": "تمضمض بالماي وتتفله. ويكولون \"don't rinse\" أول يوم بعد القلع.",
+   "ex": "Don't rinse your mouth for 24 hours after the extraction.",
+   "ex_ar": "لا تتمضمض أربعة وعشرين ساعة بعد القلع.",
+   "say_ex": "Don't rinse your mouth for twenty-four hours after the extraction."
+  },
+  {
+   "id": "follow-up",
+   "cat": "clinic",
+   "en": "Follow-up appointment",
+   "ar": "موعد مراجعة",
+   "def": "A visit to check how the treatment is healing.",
+   "exp": "موعد ترجع بيه حتى الطبيب يشوف العلاج ماشي زين.",
+   "ex": "Let's book a follow-up appointment for next week.",
+   "ex_ar": "خلّي نحجز موعد مراجعة الأسبوع الجاي."
+  },
+  {
+   "id": "oral-hygiene",
+   "cat": "clinic",
+   "en": "Oral hygiene",
+   "ar": "نظافة الفم",
+   "def": "Keeping the mouth clean: brushing, flossing and regular checkups.",
+   "exp": "كل شي يخص نظافة الفم: التفريش، الخيط، والفحص الدوري.",
+   "ex": "Good oral hygiene is the best way to prevent cavities.",
+   "ex_ar": "نظافة الفم الزينة أحسن طريقة حتى تمنع التسوس."
+  }
+ ]
+}
