@@ -1,0 +1,376 @@
+{
+ "id": "computer-science",
+ "name": "Computer Science",
+ "ar": "علوم الحاسوب",
+ "icon": "💻",
+ "cats": [
+  {
+   "id": "code",
+   "ar": "أساسيات البرمجة"
+  },
+  {
+   "id": "data",
+   "ar": "البيانات والأنظمة"
+  },
+  {
+   "id": "web",
+   "ar": "الويب والشبكات"
+  },
+  {
+   "id": "team",
+   "ar": "شغل الفريق"
+  },
+  {
+   "id": "sec",
+   "ar": "الأمن والذكاء الاصطناعي"
+  }
+ ],
+ "words": [
+  {
+   "id": "algorithm",
+   "cat": "code",
+   "en": "Algorithm",
+   "ar": "خوارزمية",
+   "def": "A step-by-step set of instructions to solve a problem.",
+   "exp": "خطوات مرتبة تحل مشكلة معيّنة، مثل وصفة الطبخ بس للكمبيوتر.",
+   "ex": "This sorting algorithm is faster for large lists.",
+   "ex_ar": "خوارزمية الترتيب هاي أسرع للقوائم الكبيرة."
+  },
+  {
+   "id": "variable",
+   "cat": "code",
+   "en": "Variable",
+   "ar": "متغيّر",
+   "def": "A named place in memory that stores a value.",
+   "exp": "اسم نخزن بيه قيمة حتى نستعملها بعدين، مثل علبة مكتوب عليها اسم.",
+   "ex": "Store the user's age in a variable called age.",
+   "ex_ar": "خزّن عمر المستخدم بمتغيّر اسمه age."
+  },
+  {
+   "id": "function",
+   "cat": "code",
+   "en": "Function",
+   "ar": "دالة (فنكشن)",
+   "def": "A block of code with a name that does one job and can be reused.",
+   "exp": "قطعة كود إلها اسم وتسوي شغلة وحدة، نناديها كل ما نحتاجها بدل لا نعيد الكود.",
+   "ex": "Write a function that calculates the total price.",
+   "ex_ar": "اكتب دالة تحسب السعر الكلي."
+  },
+  {
+   "id": "loop",
+   "cat": "code",
+   "en": "Loop",
+   "ar": "حلقة تكرار (لوب)",
+   "def": "Code that repeats until a condition is met.",
+   "exp": "كود يعيد نفسه أكثر من مرة لحد ما يتحقق شرط، مثل for و while.",
+   "ex": "The loop runs ten times and prints each number.",
+   "ex_ar": "اللوب يشتغل عشر مرات ويطبع كل رقم."
+  },
+  {
+   "id": "array",
+   "cat": "code",
+   "en": "Array",
+   "ar": "مصفوفة",
+   "def": "A list of values stored in order under one name.",
+   "exp": "قائمة قيم مرتبة تحت اسم واحد، وكل عنصر إله رقم (index) يبدي من صفر.",
+   "ex": "Arrays in most languages start at index zero.",
+   "ex_ar": "المصفوفات بأغلب اللغات تبدي من الموقع صفر."
+  },
+  {
+   "id": "syntax",
+   "cat": "code",
+   "en": "Syntax",
+   "ar": "قواعد الكتابة (السنتاكس)",
+   "def": "The rules for how code must be written in a language.",
+   "exp": "قواعد كتابة الكود بكل لغة. إذا نسيت قوس أو فارزة يطلعلك syntax error.",
+   "ex": "You have a syntax error on line twelve: a missing bracket.",
+   "ex_ar": "عندك خطأ بالكتابة بالسطر 12: ناقص قوس."
+  },
+  {
+   "id": "compiler",
+   "cat": "code",
+   "en": "Compiler",
+   "ar": "المترجم (الكومبايلر)",
+   "def": "A program that turns source code into code the machine can run.",
+   "exp": "برنامج يحوّل الكود اللي كتبته للغة يفهمها الجهاز. يطلّع أخطاء إذا الكود غلط.",
+   "ex": "The compiler found three errors in my code.",
+   "ex_ar": "الكومبايلر لگى ثلث أخطاء بالكود مالي."
+  },
+  {
+   "id": "bug",
+   "cat": "code",
+   "en": "Bug",
+   "ar": "خلل (بگ)",
+   "def": "A mistake in a program that makes it behave wrongly.",
+   "exp": "غلط بالبرنامج يخلّيه يشتغل بطريقة مو صحيحة. كل المبرمجين يكولون \"بگ\".",
+   "ex": "There is a bug in the login page.",
+   "ex_ar": "أكو بگ بصفحة تسجيل الدخول."
+  },
+  {
+   "id": "debugging",
+   "cat": "code",
+   "en": "Debugging",
+   "ar": "تصحيح الأخطاء (الديبگنگ)",
+   "def": "Finding and fixing bugs.",
+   "exp": "عملية التدوير على الخلل وتصليحه.",
+   "ex": "I spent two hours debugging this function.",
+   "ex_ar": "قضيت ساعتين أصلّح أخطاء هالدالة."
+  },
+  {
+   "id": "database",
+   "cat": "data",
+   "en": "Database",
+   "ar": "قاعدة بيانات",
+   "def": "An organized collection of data that programs can store and search.",
+   "exp": "مكان منظم نخزن بيه البيانات ونرجعلها بسهولة، مثل MySQL.",
+   "ex": "All user accounts are saved in the database.",
+   "ex_ar": "كل حسابات المستخدمين محفوظة بقاعدة البيانات."
+  },
+  {
+   "id": "query",
+   "cat": "data",
+   "en": "Query",
+   "ar": "استعلام (كويري)",
+   "def": "A request to get or change data in a database.",
+   "exp": "طلب نوجّهه لقاعدة البيانات حتى نجيب بيانات أو نغيّرها، غالباً بلغة SQL.",
+   "ex": "This query returns all orders from last month.",
+   "ex_ar": "هالاستعلام يرجّع كل الطلبات من الشهر الماضي."
+  },
+  {
+   "id": "data-structure",
+   "cat": "data",
+   "en": "Data structure",
+   "ar": "هيكل بيانات",
+   "def": "A way of organizing data so it can be used efficiently.",
+   "exp": "طريقة ترتيب البيانات حتى نستعملها بسرعة، مثل القوائم والأشجار والجداول.",
+   "ex": "Choosing the right data structure makes the program faster.",
+   "ex_ar": "اختيار هيكل البيانات الصحيح يسرّع البرنامج."
+  },
+  {
+   "id": "operating-system",
+   "cat": "data",
+   "en": "Operating system",
+   "ar": "نظام التشغيل",
+   "def": "The main software that runs the computer, like Windows, Linux or Android.",
+   "exp": "البرنامج الأساسي اللي يشغّل الجهاز، مثل ويندوز ولينكس وأندرويد.",
+   "ex": "Our servers run on a Linux operating system.",
+   "ex_ar": "السيرفرات مالتنا تشتغل على نظام تشغيل لينكس."
+  },
+  {
+   "id": "server",
+   "cat": "data",
+   "en": "Server",
+   "ar": "خادم (سيرفر)",
+   "def": "A computer that provides data or services to other computers.",
+   "exp": "كمبيوتر يخدم أجهزة ثانية: يستقبل طلباتها ويرجّعلها البيانات.",
+   "ex": "The website is slow because the server is overloaded.",
+   "ex_ar": "الموقع بطيء لأن السيرفر عليه ضغط."
+  },
+  {
+   "id": "cloud",
+   "cat": "data",
+   "en": "Cloud computing",
+   "ar": "الحوسبة السحابية",
+   "def": "Using servers on the internet instead of your own machines.",
+   "exp": "تستأجر سيرفرات وخدمات على الإنترنت بدل لا تشتري أجهزتك.",
+   "ex": "We moved our app to cloud computing to save costs.",
+   "ex_ar": "نقلنا تطبيقنا للحوسبة السحابية حتى نوفّر بالكلفة."
+  },
+  {
+   "id": "frontend",
+   "cat": "web",
+   "en": "Frontend",
+   "ar": "الواجهة الأمامية",
+   "def": "The part of an app the user sees and clicks.",
+   "exp": "الجزء اللي المستخدم يشوفه ويضغط عليه: التصميم والأزرار، غالباً HTML و CSS و JavaScript.",
+   "ex": "She is a frontend developer who works with React.",
+   "ex_ar": "هي مبرمجة واجهات تشتغل بـ React."
+  },
+  {
+   "id": "backend",
+   "cat": "web",
+   "en": "Backend",
+   "ar": "الواجهة الخلفية",
+   "def": "The server side of an app: logic, databases and APIs.",
+   "exp": "الشغل اللي ما ينشاف: السيرفر وقاعدة البيانات والمنطق.",
+   "ex": "The backend handles payments and user accounts.",
+   "ex_ar": "الباك إند يتعامل ويّا الدفع وحسابات المستخدمين."
+  },
+  {
+   "id": "api",
+   "cat": "web",
+   "en": "API",
+   "ar": "واجهة برمجة التطبيقات",
+   "def": "A set of rules that lets two programs talk to each other.",
+   "exp": "الطريقة اللي برنامجين يحجون بيها ويّا بعض، مثل تطبيق يجيب الطقس من سيرفر ثاني.",
+   "ex": "The mobile app gets the data through our API.",
+   "ex_ar": "تطبيق الموبايل ياخذ البيانات عن طريق الـ API مالتنا.",
+   "say": "A, P, I.",
+   "say_ex": "The mobile app gets the data through our A P I."
+  },
+  {
+   "id": "framework",
+   "cat": "web",
+   "en": "Framework",
+   "ar": "إطار عمل (فريم ورك)",
+   "def": "Ready-made code and rules that help you build apps faster.",
+   "exp": "أساس جاهز تبني عليه برنامجك بدل لا تبدي من الصفر، مثل Django و React.",
+   "ex": "Which framework did you use for this project?",
+   "ex_ar": "يا فريم ورك استعملت بهالمشروع؟"
+  },
+  {
+   "id": "network",
+   "cat": "web",
+   "en": "Network",
+   "ar": "شبكة",
+   "def": "Computers connected so they can share data.",
+   "exp": "أجهزة مربوطة ويّا بعض حتى تتبادل البيانات، مثل شبكة الشركة أو الإنترنت.",
+   "ex": "The printer is not connected to the network.",
+   "ex_ar": "الطابعة مو مربوطة بالشبكة."
+  },
+  {
+   "id": "repository",
+   "cat": "team",
+   "en": "Repository (repo)",
+   "ar": "مستودع الكود",
+   "def": "The place where a project's code and its history are stored.",
+   "exp": "المكان اللي ينحفظ بيه كود المشروع وتاريخ كل تعديل، مثل GitHub.",
+   "ex": "Clone the repository and run the tests.",
+   "ex_ar": "انسخ المستودع وشغّل الاختبارات.",
+   "say": "Repository. Repo."
+  },
+  {
+   "id": "version-control",
+   "cat": "team",
+   "en": "Version control",
+   "ar": "إدارة النسخ",
+   "def": "A system that tracks every change in the code, like Git.",
+   "exp": "نظام يسجّل كل تغيير بالكود، فتكدر ترجع لأي نسخة وتشتغل ويّا فريق بدون لخبطة.",
+   "ex": "We use Git for version control.",
+   "ex_ar": "نستعمل Git لإدارة النسخ."
+  },
+  {
+   "id": "deploy",
+   "cat": "team",
+   "en": "Deploy (deployment)",
+   "ar": "نشر (رفع للتشغيل)",
+   "def": "To put a new version of the software live for users.",
+   "exp": "رفع النسخة الجديدة حتى توصل للمستخدمين الحقيقيين.",
+   "ex": "We will deploy the new version on Sunday night.",
+   "ex_ar": "راح نرفع النسخة الجديدة ليلة الأحد.",
+   "say": "Deploy. Deployment."
+  },
+  {
+   "id": "testing",
+   "cat": "team",
+   "en": "Testing",
+   "ar": "الاختبار",
+   "def": "Checking that the software works as expected.",
+   "exp": "فحص البرنامج حتى نتأكد يشتغل صح قبل لا يوصل للناس.",
+   "ex": "All the tests passed, so we can merge the code.",
+   "ex_ar": "كل الاختبارات نجحت، فنكدر ندمج الكود."
+  },
+  {
+   "id": "code-review",
+   "cat": "team",
+   "en": "Code review",
+   "ar": "مراجعة الكود",
+   "def": "When teammates read your code to find problems before it is merged.",
+   "exp": "زملاءك يقرون الكود مالك ويعلّقون عليه قبل لا ينضاف للمشروع.",
+   "ex": "Can you do a code review on my changes today?",
+   "ex_ar": "تكدر تراجع الكود مالي اليوم؟"
+  },
+  {
+   "id": "refactoring",
+   "cat": "team",
+   "en": "Refactoring",
+   "ar": "إعادة هيكلة الكود",
+   "def": "Improving code without changing what it does.",
+   "exp": "ترتيب الكود وتحسينه بدون ما يتغيّر شغله، حتى يصير أوضح وأسهل للتعديل.",
+   "ex": "This file is too long, it needs refactoring.",
+   "ex_ar": "هالملف هواية طويل، يحتاج إعادة هيكلة."
+  },
+  {
+   "id": "requirements",
+   "cat": "team",
+   "en": "Requirements",
+   "ar": "المتطلبات",
+   "def": "What the client needs the software to do.",
+   "exp": "الأشياء اللي الزبون يريدها من البرنامج. لازم تنفهم زين قبل لا نكتب كود.",
+   "ex": "Let's confirm the requirements with the client first.",
+   "ex_ar": "خلّي نتأكد من المتطلبات ويّا الزبون أول."
+  },
+  {
+   "id": "deadline",
+   "cat": "team",
+   "en": "Deadline",
+   "ar": "الموعد النهائي",
+   "def": "The last date a task must be finished.",
+   "exp": "آخر موعد لازم الشغل يخلص بيه.",
+   "ex": "The deadline for this feature is next Thursday.",
+   "ex_ar": "الموعد النهائي لهالميزة الخميس الجاي."
+  },
+  {
+   "id": "encryption",
+   "cat": "sec",
+   "en": "Encryption",
+   "ar": "التشفير",
+   "def": "Turning data into a code so only the right people can read it.",
+   "exp": "تحويل البيانات لرموز ما تنقرا إلا بالمفتاح الصحيح، حتى لو أحد سرقها ما يستفاد.",
+   "ex": "Passwords must never be stored without encryption.",
+   "ex_ar": "الباسوردات أبداً ما تنحفظ بدون تشفير."
+  },
+  {
+   "id": "authentication",
+   "cat": "sec",
+   "en": "Authentication",
+   "ar": "التحقق من الهوية",
+   "def": "Checking that a user is who they say they are.",
+   "exp": "التأكد إن المستخدم هو نفسه، مثل الباسورد أو الكود اللي يوصلك على الموبايل.",
+   "ex": "We added two-factor authentication to make login safer.",
+   "ex_ar": "ضفنا التحقق بخطوتين حتى يصير تسجيل الدخول أأمن."
+  },
+  {
+   "id": "vulnerability",
+   "cat": "sec",
+   "en": "Vulnerability",
+   "ar": "ثغرة أمنية",
+   "def": "A weakness that attackers can use to break into a system.",
+   "exp": "نقطة ضعف بالنظام يكدر المهاجم يدخل منها.",
+   "ex": "The security team found a vulnerability in the old version.",
+   "ex_ar": "فريق الأمن لگى ثغرة بالنسخة القديمة."
+  },
+  {
+   "id": "machine-learning",
+   "cat": "sec",
+   "en": "Machine learning",
+   "ar": "تعلّم الآلة",
+   "def": "Teaching computers to learn patterns from data instead of fixed rules.",
+   "exp": "الكمبيوتر يتعلّم من البيانات بدل لا نكتبله كل قاعدة بإيدنا. أساس الذكاء الاصطناعي اليوم.",
+   "ex": "We use machine learning to detect fake accounts.",
+   "ex_ar": "نستعمل تعلّم الآلة حتى نكشف الحسابات الوهمية."
+  },
+  {
+   "id": "dataset",
+   "cat": "sec",
+   "en": "Dataset",
+   "ar": "مجموعة بيانات",
+   "def": "A collection of data used for analysis or to train a model.",
+   "exp": "مجموعة بيانات كبيرة نحللها أو ندرّب بيها نموذج ذكاء اصطناعي.",
+   "ex": "The dataset has fifty thousand labeled images.",
+   "ex_ar": "مجموعة البيانات بيها خمسين ألف صورة معنونة."
+  },
+  {
+   "id": "training",
+   "cat": "sec",
+   "en": "Training (a model)",
+   "ar": "تدريب النموذج",
+   "def": "Letting an AI model learn from a dataset.",
+   "exp": "نخلّي نموذج الذكاء الاصطناعي يتعلّم من البيانات حتى يصير يتوقع صح.",
+   "ex": "Training the model took six hours on the GPU.",
+   "ex_ar": "تدريب النموذج أخذ ست ساعات على كارت الشاشة.",
+   "say": "Training a model.",
+   "say_ex": "Training the model took six hours on the G P U."
+  }
+ ]
+}

@@ -1,0 +1,377 @@
+{
+ "id": "engineering",
+ "name": "Engineering",
+ "ar": "الهندسة",
+ "icon": "🏗️",
+ "cats": [
+  {
+   "id": "design",
+   "ar": "التصميم والمخططات"
+  },
+  {
+   "id": "civil",
+   "ar": "المدني والإنشاءات"
+  },
+  {
+   "id": "mech",
+   "ar": "الميكانيك"
+  },
+  {
+   "id": "elec",
+   "ar": "الكهرباء"
+  },
+  {
+   "id": "site",
+   "ar": "الموقع وإدارة المشاريع"
+  }
+ ],
+ "words": [
+  {
+   "id": "drawing",
+   "cat": "design",
+   "en": "Drawing (blueprint)",
+   "ar": "المخطط",
+   "def": "A technical plan that shows how something must be built.",
+   "exp": "الرسم الهندسي اللي يبيّن شلون ينبني الشي بالقياسات. القديم يسمّوه blueprint.",
+   "ex": "Check the latest drawing before you start the work.",
+   "ex_ar": "راجع آخر مخطط قبل لا تبدي بالشغل.",
+   "say": "Drawing. Blueprint."
+  },
+  {
+   "id": "specifications",
+   "cat": "design",
+   "en": "Specifications (specs)",
+   "ar": "المواصفات",
+   "def": "The written details of materials, sizes and quality required.",
+   "exp": "الشروط المكتوبة للمواد والقياسات والجودة. الكل يكول \"specs\".",
+   "ex": "The pipes must meet the project specifications.",
+   "ex_ar": "الأنابيب لازم تطابق مواصفات المشروع.",
+   "say": "Specifications. Specs."
+  },
+  {
+   "id": "scale",
+   "cat": "design",
+   "en": "Scale",
+   "ar": "مقياس الرسم",
+   "def": "The ratio between the size on the drawing and the real size.",
+   "exp": "النسبة بين القياس بالمخطط والقياس الحقيقي، مثل 1 إلى 100.",
+   "ex": "This plan is drawn at a scale of one to one hundred.",
+   "ex_ar": "هالمخطط مرسوم بمقياس واحد إلى مية."
+  },
+  {
+   "id": "tolerance",
+   "cat": "design",
+   "en": "Tolerance",
+   "ar": "التفاوت المسموح",
+   "def": "How much a measurement is allowed to differ from the design.",
+   "exp": "شكد مسموح القياس يختلف عن التصميم، مثل زائد ناقص 2 ملم.",
+   "ex": "The tolerance on this shaft is plus or minus 0.05 millimeters.",
+   "ex_ar": "التفاوت المسموح بهالعمود زائد ناقص 0.05 ملم.",
+   "say_ex": "The tolerance on this shaft is plus or minus zero point zero five millimeters."
+  },
+  {
+   "id": "load",
+   "cat": "design",
+   "en": "Load",
+   "ar": "الحِمل",
+   "def": "The force or weight a structure or machine must carry.",
+   "exp": "الوزن أو القوة اللي لازم المنشأ أو الماكنة تتحملها.",
+   "ex": "The beam was designed for a load of ten tons.",
+   "ex_ar": "الجسر انصمم لحمل عشرة طن."
+  },
+  {
+   "id": "safety-factor",
+   "cat": "design",
+   "en": "Safety factor",
+   "ar": "معامل الأمان",
+   "def": "Extra strength added beyond the expected load.",
+   "exp": "قوة إضافية يحسبوها فوك الحمل المتوقع، حتى لو صار شي غير متوقع ما ينهار.",
+   "ex": "We used a safety factor of two for the crane hook.",
+   "ex_ar": "استعملنا معامل أمان اثنين لخطّاف الكرين."
+  },
+  {
+   "id": "prototype",
+   "cat": "design",
+   "en": "Prototype",
+   "ar": "نموذج أولي",
+   "def": "A first working model built to test a design.",
+   "exp": "أول نسخة شغّالة نسوّيها حتى نجرّب التصميم قبل الإنتاج.",
+   "ex": "We will test the prototype before mass production.",
+   "ex_ar": "راح نجرّب النموذج الأولي قبل الإنتاج الكبير."
+  },
+  {
+   "id": "concrete",
+   "cat": "civil",
+   "en": "Concrete",
+   "ar": "الخرسانة (الكونكريت)",
+   "def": "A building material made of cement, sand, gravel and water.",
+   "exp": "خليط سمنت ورمل وحصو وماي. بالعراق الكل يكول \"كونكريت\".",
+   "ex": "The concrete needs seven days to gain enough strength.",
+   "ex_ar": "الكونكريت يحتاج سبع أيام حتى ياخذ قوة كافية."
+  },
+  {
+   "id": "rebar",
+   "cat": "civil",
+   "en": "Reinforcement (rebar)",
+   "ar": "حديد التسليح (الشيش)",
+   "def": "Steel bars placed inside concrete to make it stronger.",
+   "exp": "قضبان الحديد اللي تنحط داخل الكونكريت حتى يتحمّل. بالعراق يسمّوه \"شيش\".",
+   "ex": "The inspector checked the rebar before the pour.",
+   "ex_ar": "المفتش فحص حديد التسليح قبل الصب.",
+   "say": "Reinforcement. Rebar."
+  },
+  {
+   "id": "foundation",
+   "cat": "civil",
+   "en": "Foundation",
+   "ar": "الأساس",
+   "def": "The lowest part of a building that carries it into the ground.",
+   "exp": "الجزء اللي تحت البناية ينقل وزنها للتربة.",
+   "ex": "Because of the weak soil, we need a deep foundation.",
+   "ex_ar": "لأن التربة ضعيفة، نحتاج أساس عميق."
+  },
+  {
+   "id": "beam",
+   "cat": "civil",
+   "en": "Beam",
+   "ar": "جسر (بيم)",
+   "def": "A horizontal structural element that carries loads across a space.",
+   "exp": "العنصر الأفقي اللي يشيل الحمل ويوديه للأعمدة. بالموقع يكولون \"بيم\" أو \"جسر\".",
+   "ex": "There is a crack in the beam above the door.",
+   "ex_ar": "أكو فطر بالجسر اللي فوك الباب."
+  },
+  {
+   "id": "column",
+   "cat": "civil",
+   "en": "Column",
+   "ar": "عمود",
+   "def": "A vertical element that carries loads down to the foundation.",
+   "exp": "العنصر العمودي اللي ينزّل الحمل للأساس.",
+   "ex": "Do not drill into this column.",
+   "ex_ar": "لا تثقب بهالعمود."
+  },
+  {
+   "id": "slab",
+   "cat": "civil",
+   "en": "Slab",
+   "ar": "السقف (البلاطة)",
+   "def": "A flat concrete floor or roof.",
+   "exp": "البلاطة الكونكريتية المستوية: السقف أو الأرضية. \"صب السقف\" يعني pouring the slab.",
+   "ex": "We will pour the slab on Thursday morning.",
+   "ex_ar": "راح نصب السقف الخميس الصبح."
+  },
+  {
+   "id": "surveying",
+   "cat": "civil",
+   "en": "Surveying",
+   "ar": "المساحة",
+   "def": "Measuring land, levels and positions before and during construction.",
+   "exp": "قياس الأرض والمناسيب والمواقع بأجهزة مثل التوتل ستيشن قبل وأثناء البناء.",
+   "ex": "The surveying team marked the levels for the road.",
+   "ex_ar": "فريق المساحة أشّر المناسيب مال الشارع."
+  },
+  {
+   "id": "torque",
+   "cat": "mech",
+   "en": "Torque",
+   "ar": "عزم الدوران",
+   "def": "The turning force on a shaft or a bolt.",
+   "exp": "قوة اللف على العمود أو البرغي. يشدّون البراغي بعزم محدد بالـ torque wrench.",
+   "ex": "Tighten the bolts to the torque in the manual.",
+   "ex_ar": "شد البراغي بالعزم المكتوب بالكتالوگ."
+  },
+  {
+   "id": "bearing",
+   "cat": "mech",
+   "en": "Bearing",
+   "ar": "محمل (بلبرنگ)",
+   "def": "A part that lets a shaft turn smoothly with little friction.",
+   "exp": "القطعة اللي تخلّي العمود يدور بسهولة. بالعراق يكولون \"بلبرنگ\".",
+   "ex": "The noise is coming from a damaged bearing.",
+   "ex_ar": "الصوت جاي من بلبرنگ عاطل."
+  },
+  {
+   "id": "pump",
+   "cat": "mech",
+   "en": "Pump",
+   "ar": "مضخة (ماطور)",
+   "def": "A machine that moves liquids from one place to another.",
+   "exp": "ماكنة تنقل السوائل، مثل ماطور الماي بالبيت بس أكبر.",
+   "ex": "Pump number two is down for maintenance.",
+   "ex_ar": "المضخة رقم اثنين واكفة للصيانة."
+  },
+  {
+   "id": "gear",
+   "cat": "mech",
+   "en": "Gear",
+   "ar": "ترس (گير)",
+   "def": "A wheel with teeth that turns another wheel to change speed or force.",
+   "exp": "عجلة بيها أسنان تدوّر عجلة ثانية حتى تغيّر السرعة أو القوة.",
+   "ex": "One tooth on the gear is broken.",
+   "ex_ar": "سن واحد بالترس مكسور."
+  },
+  {
+   "id": "lubrication",
+   "cat": "mech",
+   "en": "Lubrication",
+   "ar": "التزييت",
+   "def": "Adding oil or grease to reduce friction and wear.",
+   "exp": "إضافة دهن أو گريس حتى يقل الاحتكاك وما تستهلك القطع.",
+   "ex": "Poor lubrication is the main cause of bearing failure.",
+   "ex_ar": "قلة التزييت أكبر سبب لعطل البلبرنگات."
+  },
+  {
+   "id": "corrosion",
+   "cat": "mech",
+   "en": "Corrosion",
+   "ar": "التآكل (الصدأ)",
+   "def": "Metal slowly being damaged by water, air or chemicals.",
+   "exp": "تلف المعدن شوية شوية بسبب الماي والهوا والمواد الكيمياوية. الزنجار نوع منه.",
+   "ex": "Salt water causes fast corrosion on steel pipes.",
+   "ex_ar": "الماي المالح يسبب تآكل سريع بالأنابيب الحديد."
+  },
+  {
+   "id": "welding",
+   "cat": "mech",
+   "en": "Welding",
+   "ar": "اللحيم",
+   "def": "Joining metal parts by melting them together.",
+   "exp": "ربط قطع المعدن بالحرارة. اللحّام يحتاج تصريح عمل ساخن بالمواقع.",
+   "ex": "All welding joints must be tested before painting.",
+   "ex_ar": "كل وصلات اللحيم لازم تنفحص قبل الصبغ."
+  },
+  {
+   "id": "preventive-maintenance",
+   "cat": "mech",
+   "en": "Preventive maintenance",
+   "ar": "الصيانة الوقائية",
+   "def": "Regular maintenance done before a machine breaks down.",
+   "exp": "صيانة دورية قبل لا تعطل الماكنة، بدل لا ننتظرها تخرب.",
+   "ex": "Preventive maintenance is cheaper than emergency repairs.",
+   "ex_ar": "الصيانة الوقائية أرخص من التصليح الطارئ."
+  },
+  {
+   "id": "voltage",
+   "cat": "elec",
+   "en": "Voltage",
+   "ar": "الفولتية (الجهد)",
+   "def": "The electrical pressure that pushes current, measured in volts.",
+   "exp": "قوة الدفع الكهربائي، تنقاس بالفولت. البيوت بالعراق 220 فولت.",
+   "ex": "Measure the voltage before you touch the panel.",
+   "ex_ar": "قيس الفولتية قبل لا تلمس اللوحة."
+  },
+  {
+   "id": "current",
+   "cat": "elec",
+   "en": "Current",
+   "ar": "التيار",
+   "def": "The flow of electricity, measured in amps.",
+   "exp": "جريان الكهرباء، ينقاس بالأمبير. اشتراك المولدة يكون بالأمبيرات.",
+   "ex": "The motor draws a high current when it starts.",
+   "ex_ar": "الماطور يسحب تيار عالي لما يشتغل."
+  },
+  {
+   "id": "circuit-breaker",
+   "cat": "elec",
+   "en": "Circuit breaker",
+   "ar": "قاطع الدورة (الجوزة)",
+   "def": "A switch that cuts the power automatically when there is a fault.",
+   "exp": "مفتاح يقطع الكهرباء وحده إذا صار تماس أو حمل زايد. بالعراق نكول \"الجوزة\" أو \"البريكر\".",
+   "ex": "The circuit breaker tripped because of a short circuit.",
+   "ex_ar": "الجوزة طفت بسبب تماس كهربائي."
+  },
+  {
+   "id": "generator",
+   "cat": "elec",
+   "en": "Generator",
+   "ar": "مولّدة",
+   "def": "A machine that produces electricity from fuel or movement.",
+   "exp": "ماكنة تولّد كهرباء من الوقود أو الحركة. نعرفها زين بالعراق!",
+   "ex": "The backup generator starts when the grid power goes off.",
+   "ex_ar": "المولدة الاحتياطية تشتغل لما تطفي الوطنية."
+  },
+  {
+   "id": "transformer",
+   "cat": "elec",
+   "en": "Transformer",
+   "ar": "محوّلة",
+   "def": "A device that raises or lowers voltage.",
+   "exp": "جهاز يرفع أو ينزّل الفولتية، مثل محوّلة المنطقة اللي تنزّل الضغط العالي للبيوت.",
+   "ex": "The transformer overheated during the summer peak.",
+   "ex_ar": "المحوّلة سخنت بذروة الصيف."
+  },
+  {
+   "id": "wiring",
+   "cat": "elec",
+   "en": "Wiring",
+   "ar": "التأسيسات الكهربائية (الوايرات)",
+   "def": "The system of wires that carries electricity in a building or machine.",
+   "exp": "شبكة الوايرات اللي توصّل الكهرباء بالبناية أو الماكنة.",
+   "ex": "The wiring must follow the electrical drawings.",
+   "ex_ar": "التأسيسات لازم تمشي حسب المخططات الكهربائية."
+  },
+  {
+   "id": "earthing",
+   "cat": "elec",
+   "en": "Earthing (grounding)",
+   "ar": "التأريض (الإرث)",
+   "def": "Connecting equipment to the ground so faults do not cause shocks.",
+   "exp": "ربط الأجهزة بالأرض حتى إذا صار خلل ما تكهرب أحد. البريطانيين يكولون earthing والأمريكان grounding.",
+   "ex": "Check the earthing on every panel before you switch it on.",
+   "ex_ar": "افحص التأريض بكل لوحة قبل لا تشغّلها.",
+   "say": "Earthing. Grounding."
+  },
+  {
+   "id": "site-engineer",
+   "cat": "site",
+   "en": "Site engineer",
+   "ar": "مهندس الموقع",
+   "def": "The engineer who manages the work on the construction site every day.",
+   "exp": "المهندس اللي يتابع الشغل بالموقع يومياً ويتأكد يمشي حسب المخططات.",
+   "ex": "Ask the site engineer before you change anything.",
+   "ex_ar": "اسأل مهندس الموقع قبل لا تغيّر أي شي."
+  },
+  {
+   "id": "bill-of-quantities",
+   "cat": "site",
+   "en": "Bill of quantities (BOQ)",
+   "ar": "جدول الكميات",
+   "def": "A list of all materials and work items with their quantities and prices.",
+   "exp": "جدول بكل المواد والفقرات وكمياتها وأسعارها. عليه تنبني المناقصات والحسابات.",
+   "ex": "The price in the BOQ does not include the steel.",
+   "ex_ar": "السعر بجدول الكميات ما يشمل الحديد.",
+   "say": "Bill of quantities. B, O, Q.",
+   "say_ex": "The price in the B O Q does not include the steel."
+  },
+  {
+   "id": "inspection",
+   "cat": "site",
+   "en": "Inspection",
+   "ar": "الفحص (الكشف)",
+   "def": "Checking the work to make sure it meets the drawings and specs.",
+   "exp": "كشف على الشغل حتى نتأكد مطابق للمخططات والمواصفات قبل لا نكمل.",
+   "ex": "The client's inspection is tomorrow at nine.",
+   "ex_ar": "كشف الزبون باچر الساعة تسعة."
+  },
+  {
+   "id": "schedule",
+   "cat": "site",
+   "en": "Schedule",
+   "ar": "الجدول الزمني",
+   "def": "The plan that shows when each part of the project will be done.",
+   "exp": "خطة المشروع بالتواريخ: شوكت كل مرحلة تبدي وتخلص.",
+   "ex": "The rain put us two weeks behind schedule.",
+   "ex_ar": "المطر أخّرنا أسبوعين عن الجدول الزمني."
+  },
+  {
+   "id": "handover",
+   "cat": "site",
+   "en": "Handover",
+   "ar": "التسليم",
+   "def": "Giving the finished project to the client.",
+   "exp": "تسليم المشروع للزبون بعد ما يخلص الشغل والفحوصات.",
+   "ex": "The handover of the building is planned for June.",
+   "ex_ar": "تسليم البناية مخطط بشهر حزيران."
+  }
+ ]
+}
