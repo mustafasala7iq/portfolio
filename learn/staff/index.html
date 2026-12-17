@@ -239,6 +239,18 @@ tr:last-child td{border-bottom:0}
   </section>
 
   <section id="t-pay" hidden class="stack">
+    <div class="card pad stack" id="promoCard">
+      <div class="hd"><h2 style="font-size:1.1rem">🔥 عرض لفترة محدودة</h2><span class="muted small" id="promoNow"></span></div>
+      <div id="promoState" class="small"></div>
+      <form id="promoForm" class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
+        <label class="small">سعر العرض (دينار)<input class="input en" id="promoPrice" inputmode="numeric" placeholder="25000" style="max-width:130px"></label>
+        <label class="small">يبدي<input class="input en" id="promoStart" type="datetime-local"></label>
+        <label class="small">ينتهي<input class="input en" id="promoEnd" type="datetime-local" required></label>
+        <button class="btn y" type="submit">شغّل العرض</button>
+        <button class="btn ghost" type="button" id="promoStop" hidden>وقّف العرض</button>
+      </form>
+      <p class="muted small" style="margin:0">الأوقات بتوقيت بغداد. أثناء العرض: صفحة الكورس تبيّن السعر الجديد ويّا عدّاد، والدفع الأونلاين والكودات الجديدة تنحسب بسعر العرض. من يخلص الوقت يرجع السعر الأساسي وحده.</p>
+    </div>
     <div class="hd"><h2 style="font-size:1.15rem">المدفوعات الأونلاين</h2><span class="muted small" id="payEnv"></span></div>
     <div class="card pad pay-alerts" id="payAlerts" hidden></div>
     <div class="st-tools">
@@ -658,7 +670,7 @@ tr:last-child td{border-bottom:0}
   // ---------- codes ----------
   const isFree = () => document.querySelector('input[name=payk]:checked').value === 'free';
   $('amt').value = '39000';
-  try { $('amt').value = localStorage.getItem('lastAmount') || '39000'; } catch (e) {}
+  $('amt').addEventListener('input', () => { $('amt').dataset.touched = '1'; });
   try { $('seller').value = localStorage.getItem('lastSeller') || ''; } catch (e) {}
   document.querySelectorAll('input[name=payk]').forEach(i => i.onchange = () => { $('amtF').hidden = isFree(); });
   $('codeForm').onsubmit = async e => {
@@ -669,7 +681,7 @@ tr:last-child td{border-bottom:0}
     try {
       const r = await call('/api/staff/codes', { method: 'POST', json: { label: $('lbl').value, free, amount: free ? null : amount, seller, received }, token });
       $('rcvNew').checked = true;
-      if (!free) try { localStorage.setItem('lastAmount', amount); } catch (e) {}
+      $('amt').dataset.touched = ''; $('amt').value = String(priceNow);   // next code starts from today's price again
       try { localStorage.setItem('lastSeller', seller); } catch (e) {}
       $('newCode').hidden = false; $('codeBig').textContent = r.code;
       $('codeMsg').textContent = `أهلاً بيك بكورس مصطفى صلاح 🎉\n\n1. ادخل على: ${SITE}\n2. اضغط "أول مرة؟ فعّل اشتراكك بالكود"\n3. اكتب اسمك ورقمك وإيميلك وباسورد تختاره، وكود التفعيل: ${r.code}\n\nإذا سجلت بالدرس المجاني قبل، ادخل بحسابك وفعّل الكود من الصفحة الرئيسية.\nالحساب يشتغل على جهازين: موبايلك ولابتوبك.`;
@@ -688,6 +700,7 @@ tr:last-child td{border-bottom:0}
   const phoneIn = t => { const d = String(t || '').replace(/[^\d]/g, ' ').split(/\s+/).join(''); const m = d.match(/07[3-9]\d{8}/) || d.match(/9647[3-9]\d{8}/);
     return m ? (m[0].startsWith('0') ? '964' + m[0].slice(1) : m[0]) : null; };
   async function loadCodes() {
+    loadPromo();                                                  // the amount box starts at today's price
     const show = $('codeShow').value;
     let r; try { r = await call('/api/staff/codes?' + qs({ cursor: codePg.cur, q: $('codeQ').value.trim() || undefined, show }), { token }); } catch (x) { return out(x); }
     $('codeCount').textContent = r.total + ' كود';
@@ -758,7 +771,43 @@ tr:last-child td{border-bottom:0}
   }
   $('payState').onchange = loadPay;
   let payT; $('payQ').oninput = () => { clearTimeout(payT); payT = setTimeout(loadPay, 300); };
+  // ---------- time-limited offer ----------
+  const fmtN0 = n => Number(n).toLocaleString('en-US');
+  const bgd = iso => new Date(iso).toLocaleString('ar-IQ-u-nu-latn', { timeZone: 'Asia/Baghdad', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+  // datetime-local is read as Baghdad time (UTC+3, no daylight saving)
+  const toIso = v => v ? v + ':00+03:00' : '';
+  const localNow = (plusH = 0) => new Date(Date.now() + (3 + plusH) * 3600e3).toISOString().slice(0, 16);
+  let priceNow = 39000;
+  async function loadPromo() {
+    let r; try { r = await call('/api/staff/promo', { token }); } catch (x) { return; }
+    priceNow = r.price_now;
+    if ($('amt') && !$('amt').dataset.touched) $('amt').value = String(r.price_now);
+    if (!$('promoCard')) return;
+    $('promoNow').textContent = 'السعر الأساسي: ' + fmtN0(r.base);
+    const p = r.promo;
+    $('promoState').innerHTML = !p ? '<span class="muted">ماكو عرض هسه. الطلاب يدفعون ' + fmtN0(r.base) + '.</span>'
+      : r.active ? `<b>شغّال:</b> ${fmtN0(p.price)} بدل ${fmtN0(r.base)}، لحد ${bgd(p.end)}`
+      : `<b>مجدول:</b> ${fmtN0(p.price)} من ${bgd(p.start)} لحد ${bgd(p.end)}`;
+    $('promoStop').hidden = !p;
+    if (!$('promoEnd').value) { $('promoStart').value = localNow(); $('promoEnd').value = localNow(48); }
+  }
+  $('promoForm').onsubmit = async e => {
+    e.preventDefault();
+    const price = $('promoPrice').value.replace(/[^0-9]/g, '');
+    try {
+      await call('/api/staff/promo', { method: 'POST', json: { price: +price, start: toIso($('promoStart').value), end: toIso($('promoEnd').value) }, token });
+      toast('✅ انحفظ العرض'); loadPromo();
+    } catch (x) { out(x); }
+  };
+  $('promoStop').onclick = async () => {
+    const b = $('promoStop');
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟ اضغط مرة ثانية'; return; }
+    b.dataset.sure = ''; b.textContent = 'وقّف العرض';
+    try { await call('/api/staff/promo', { method: 'POST', json: { stop: true }, token }); toast('رجع السعر الأساسي'); loadPromo(); } catch (x) { out(x); }
+  };
+
   async function loadPay() {
+    loadPromo();
     const f = $('payState').value, q = $('payQ').value.trim();
     const qs = new URLSearchParams();
     if (f === 'alerts') qs.set('alerts', '1'); else if (f) qs.set('state', f);

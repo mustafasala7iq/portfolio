@@ -73,7 +73,7 @@
         </div>
         <h1 class="hero-title">
           تعلم اهم لغة بالعالم <br>
-          <span class="highlight" data-after="وابدي من اليوم!">ب39 ألف بدل 49!</span>
+          <span class="highlight" id="heroOffer">وابدي من اليوم!</span>
         </h1>
         <p class="hero-subtitle">
           ما راح تحفظ قواعد، راح تعرف تحچي <strong class="hl-months">بـ 3 أشهر فقط</strong> من التَعَلُّم بمناهج تفاعلية.
@@ -165,14 +165,14 @@
   <section class="section price-section" id="price">
     <div class="section-container" style="text-align: center;">
       <span class="section-label reveal" style="justify-content: center;">السعر</span>
-      <h2 class="section-title reveal" data-after="سعر الكورس">احجز بسعر الإطلاق</h2>
+      <h2 class="section-title reveal" id="priceTitle">سعر الكورس</h2>
       <div class="price-card reveal">
-        <div class="price-old" data-after="">49,000 دينار</div>
-        <div class="price-new" data-after="49,000 دينار">39,000 دينار</div>
-        <p class="price-note" data-after="تدفع مرة وحدة والكورس كامل إلك.">سعر الإطلاق للي يحجزون قبل 13 ديسمبر.</p>
+        <div class="price-old" id="priceOld" hidden></div>
+        <div class="price-new" id="priceNew">39,000 دينار</div>
+        <p class="price-note" id="priceNote">تدفع مرة وحدة والكورس كامل إلك.</p>
 
-        <div class="countdown" id="countdown" aria-live="polite">
-          <div class="cd-label">باقي على الإطلاق</div>
+        <div class="countdown" id="countdown" aria-live="polite" hidden>
+          <div class="cd-label">باقي على نهاية العرض</div>
           <div class="cd-boxes">
             <div class="cd-box"><span id="cdDays">--</span><small>يوم</small></div>
             <div class="cd-box"><span id="cdHours">--</span><small>ساعة</small></div>
@@ -322,6 +322,7 @@
     <a href="/learn/free?preorder=1&amp;src=landing" class="hero-cta js-src">احجز مقعدك بسعر الإطلاق 🎟</a>
   </div>
 
+  <script src="/learn/config.js"></script>
   <script src="script2.js"></script>
 </body>
 

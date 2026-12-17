@@ -89,32 +89,48 @@ window.LAUNCH_AT = Date.UTC(2026, 11, 13, 14, 0, 0);
 })();
 
 // ==========================================
-// Countdown to launch: 13 Dec 2026, 5:00 PM Baghdad (UTC+3) = 14:00 UTC
+// Price: one real price (39,000). During a time-limited offer set in the team dashboard, the server
+// sends the offer price, the real price and the end time: show "25,000 بدل 39,000" and a countdown.
+// If the server can't be reached, the page keeps the real price written in the HTML.
 // ==========================================
 (function () {
-  var box = document.getElementById('countdown');
-  if (!box) return;
-  var launch = window.LAUNCH_AT;
-  var dEl = document.getElementById('cdDays');
-  var hEl = document.getElementById('cdHours');
-  var mEl = document.getElementById('cdMins');
+  var api = (window.LEARN_API || '').replace(/\/$/, '');
+  var $ = function (id) { return document.getElementById(id); };
+  if (!api || !$('priceNew') || !window.fetch) return;
+  var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
   var timer;
-
-  function tick() {
-    var left = launch - Date.now();
-    if (left <= 0) {
-      box.remove();
-      clearInterval(timer);
-      return;
-    }
-    var mins = Math.floor(left / 60000);
-    dEl.textContent = Math.floor(mins / 1440);
-    hEl.textContent = Math.floor((mins % 1440) / 60);
-    mEl.textContent = mins % 60;
+  function plain(price) {
+    $('priceNew').textContent = fmt(price) + ' دينار';
+    $('priceOld').hidden = true; $('countdown').hidden = true;
+    $('priceTitle').textContent = 'سعر الكورس';
+    $('priceNote').textContent = 'تدفع مرة وحدة والكورس كامل إلك.';
+    if ($('heroOffer')) $('heroOffer').textContent = 'وابدي من اليوم!';
   }
-
-  tick();
-  timer = setInterval(tick, 15000);
+  function offer(d) {
+    var end = new Date(d.ends).getTime();
+    $('priceOld').textContent = fmt(d.regular) + ' دينار'; $('priceOld').hidden = false;
+    $('priceNew').textContent = fmt(d.price) + ' دينار';
+    $('priceTitle').textContent = 'عرض لفترة محدودة';
+    $('priceNote').textContent = 'بعد ما يخلص العرض يرجع السعر ' + fmt(d.regular) + ' دينار.';
+    if ($('heroOffer')) $('heroOffer').textContent = 'ب' + Math.round(d.price / 1000) + ' ألف بدل ' + Math.round(d.regular / 1000) + '!';
+    $('countdown').hidden = false;
+    function tick() {
+      var left = end - Date.now();
+      if (left <= 0) { clearInterval(timer); return load(); }
+      var mins = Math.ceil(left / 60000);
+      $('cdDays').textContent = Math.floor(mins / 1440);
+      $('cdHours').textContent = Math.floor((mins % 1440) / 60);
+      $('cdMins').textContent = mins % 60;
+    }
+    tick(); clearInterval(timer); timer = setInterval(tick, 15000);
+  }
+  function load() {
+    fetch(api + '/api/checkout/info', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.enabled || !d.price) return;
+      if (d.regular && d.ends && d.price < d.regular && new Date(d.ends).getTime() > Date.now()) offer(d); else plain(d.price);
+    }).catch(function () { /* keep the price in the HTML */ });
+  }
+  load();
 })();
 
 // Hide the sticky phone button while another booking button is on screen
