@@ -561,11 +561,11 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
   const WA = window.SUPPORT_WA ? 'https://wa.me/' + window.SUPPORT_WA : null;
   // new visitors sign up first; a device that already had an account opens on "log in"
   const PRE = params.has('preorder');
-  // Meta Pixel events. Purchase carries the course price (39,000 IQD until launch, then 49,000).
+  // Meta Pixel events. Purchase carries the price the student sees (an offer price while one runs).
   function px(ev) {
     try {
       if (!window.fbq) return;
-      if (ev === 'Purchase') fbq('track', 'Purchase', { value: Date.now() < Date.UTC(2026, 11, 13, 14) ? 39000 : 49000, currency: 'IQD' });
+      if (ev === 'Purchase') fbq('track', 'Purchase', { value: (payInfo && payInfo.price) || 39000, currency: 'IQD' });
       else fbq('track', ev);
     } catch (e) { /* never block the page */ }
   }
@@ -815,6 +815,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     const open = co.order && co.order.state === 'open' && co.order.url;
     return `<div class="paybox stack">
       <div class="pay-price"><b class="num">${fmtIQD(co.price)}</b> <span>د.ع</span>${co.regular ? ` <s class="muted num">${fmtIQD(co.regular)}</s>` : ''}</div>
+      ${co.ends ? `<p class="small" style="margin:0;font-weight:700">⏳ العرض ينتهي ${new Date(co.ends).toLocaleString('ar-IQ-u-nu-latn', { timeZone: 'Asia/Baghdad', weekday: 'long', hour: 'numeric', minute: '2-digit' })}</p>` : ''}
       <button type="button" class="btn y pay-go">${open ? 'كمّل الدفع ←' : 'ادفع أونلاين وابدي هسه ←'}</button>
       <p class="muted small">الدفع بصفحة Wayl الآمنة، بالبطاقة أو المحفظة الإلكترونية. أول ما تكمّل الدفع ينفتحلك الكورس كامل.</p>
       <div class="err small pay-err" style="min-height:0"></div></div>`;
