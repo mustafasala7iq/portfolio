@@ -119,8 +119,8 @@ tr:last-child td{border-bottom:0}
     <div class="hd" style="margin-bottom:12px"><h2 style="font-size:1.15rem">الطلاب</h2><span class="muted small" id="stCount"></span></div>
     <div class="card pad money" id="money" hidden></div>
     <div class="card pad backup" id="backupRow" hidden>
-      <span><b>نسخة احتياطية من كل البيانات</b> <span class="muted small">(ملف .sql، للأدمن بس)</span></span>
-      <span class="row"><button type="button" class="btn sm" data-fmt="sqlite">SQLite</button><button type="button" class="btn sm" data-fmt="mysql">بشكل MySQL</button></span>
+      <span><b>📊 ملف للتحليل</b> <span class="muted small">(كل المسجلين والطلاب بدون أسماء أو أرقام أو إيميلات، للأدمن بس)</span></span>
+      <span class="row"><button type="button" class="btn sm y" data-dl="/api/staff/analysis">نزّل الملف</button></span>
     </div>
     <div class="st-tools">
       <label>رتّب حسب<select class="input" id="stSort">
@@ -436,12 +436,12 @@ tr:last-child td{border-bottom:0}
   $('stFilter').onchange = () => { stPg.reset(); loadSt(); };
   $('stQ').oninput = later(() => { stPg.reset(); loadSt(); });
   // admin: download every row as a .sql file (the server makes one consistent snapshot)
-  document.querySelectorAll('#backupRow [data-fmt]').forEach(b => b.onclick = async () => {
+  document.querySelectorAll('#backupRow [data-dl]').forEach(b => b.onclick = async () => {
     const was = b.textContent; b.disabled = true; b.textContent = 'جاري التحضير…';
     try {
-      const res = await fetch(Learn.API + '/api/staff/backup?format=' + b.dataset.fmt, { headers: { Authorization: 'Bearer ' + token } });
-      if (!res.ok) { let m = 'ما كدرت أنزّل النسخة.'; try { m = (await res.json()).message || m; } catch (e) {} throw new Error(m); }
-      const name = ((res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'backup.sql';
+      const res = await fetch(Learn.API + b.dataset.dl, { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) { let m = 'ما كدرت أنزّل الملف.'; try { m = (await res.json()).message || m; } catch (e) {} throw new Error(m); }
+      const name = ((res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'speak360-analysis.zip';
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
