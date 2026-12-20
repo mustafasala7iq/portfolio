@@ -111,7 +111,9 @@ main .inner{padding-block:36px 60px;max-width:520px}
       return;
     }
     if (r.state === 'failed' || r.state === 'expired' || r.state === 'cancelled') {
-      say('✕', 'no', 'ما تم الدفع', 'ما انسحب منك أي مبلغ بهالمحاولة. تكدر تجرّب مرة ثانية.', '<button type="button" class="btn y" id="again">جرّب الدفع مرة ثانية</button><a class="btn" href="/learn/">رجوع للمنصة</a>');
+      const wa = window.SUPPORT_WA ? 'https://wa.me/' + window.SUPPORT_WA + '?text=' + encodeURIComponent('هلا، حاولت أدفع للكورس أونلاين وما كمل الدفع (' + (order || payRef) + '). أريد أكمّل اشتراكي.') : '';
+      say('✕', 'no', 'ما تم الدفع', 'ما انسحب منك أي مبلغ بهالمحاولة. تكدر تجرّب مرة ثانية، أو كلّم موظف المبيعات ويساعدك تكمّل بكاش أو بحوالة.',
+        '<button type="button" class="btn y" id="again">جرّب الدفع مرة ثانية</button>' + (wa ? '<a class="btn" href="' + wa + '" target="_blank" rel="noopener">💬 كلّم موظف المبيعات هسه</a>' : '') + '<a class="btn" href="/learn/">رجوع للمنصة</a>');
       $('again').onclick = async () => {
         $('again').disabled = true; $('again').textContent = 'جاري فتح صفحة الدفع…';
         try { const c = await call('/api/checkout', { method: 'POST', token }); if (c.url) location.href = c.url; else location.reload(); }
