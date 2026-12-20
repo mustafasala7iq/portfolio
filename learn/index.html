@@ -32,6 +32,19 @@ section+section{margin-top:26px}
 .login{max-width:440px;margin:40px auto 0}
 .login h1{font-size:1.6rem;font-weight:900}
 .login .sub{margin:4px 0 18px}
+/* first-time sign-up: two short steps */
+.su-steps{display:flex;align-items:center;gap:10px;margin:-6px 0 4px}
+.su-steps .bar{flex:1;height:6px;border-radius:99px;background:var(--line,#E7E7E5);overflow:hidden}
+.su-steps .bar i{display:block;height:100%;width:50%;background:var(--y,#FFC800);border-radius:99px;transition:width .25s}
+.su-steps .bar.s2 i{width:100%}
+.su-steps span{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.su-gets{list-style:none;margin:-8px 0 6px;padding:0;display:grid;gap:4px;font-size:.95rem}
+.su-gets li::before{content:"✓";font-weight:900;margin-inline-end:8px;color:#178A4C}
+.su-abroad{background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-size:.88rem;text-decoration:underline;cursor:pointer;justify-self:start}
+.su-back{background:none;border:0;padding:8px 0;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.sales-go{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:100%}
+.sales-line{margin:6px 0 0;font-size:.9rem}
+.sales-line a{color:var(--ink);font-weight:700}
 
 /* day cards */
 .day{overflow:hidden}
@@ -421,29 +434,34 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
         <h1 id="loginTitle">كورس مصطفى صلاح</h1>
         <p class="sub muted" id="loginSub">ما راح تحفظ، راح تحجي.</p>
       </div>
-      <div class="field" data-m="join free"><label for="name">اسمك</label>
+      <ul class="su-gets" id="suGets" hidden><li>المقدمة والمحاضرة الأولى كاملة</li><li>واجب صوتي تجرّبه بنفسك</li><li>ببلاش، بدون دفع، وبأقل من دقيقة</li></ul>
+      <div class="su-steps" id="suSteps" hidden><div class="bar" id="suBar"><i></i></div><span id="suStepTxt">خطوة 1 من 2</span></div>
+      <div class="field" data-m="join free" data-step="1"><label for="name">اسمك</label>
         <input class="input" id="name" autocomplete="name" placeholder="مثلاً: علي حسن"></div>
-      <div class="field" data-m="join free"><label for="country">البلد</label>
+      <div class="field" data-m="join free" data-step="1" id="countryField"><label for="country">البلد</label>
         <select class="input" id="country"></select></div>
-      <div class="field" data-m="join free"><label for="phone">رقم الموبايل</label>
-        <div class="phone-in"><span class="dial en" id="dial" hidden></span><input class="input en" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xx xxx xxxx" maxlength="20"></div></div>
-      <div class="field" data-m="login join free forgot"><label for="email" id="emailLabel">الإيميل</label>
+      <div class="field" data-m="join free" data-step="1"><label for="phone">رقم الموبايل</label>
+        <div class="phone-in"><span class="dial en" id="dial" hidden></span><input class="input en" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xx xxx xxxx" maxlength="20"></div>
+        <button type="button" class="su-abroad" id="suAbroad" hidden>مو بالعراق؟ اختار بلدك</button></div>
+      <div class="field" data-m="login join free forgot" data-step="2"><label for="email" id="emailLabel">الإيميل</label>
         <input class="input en" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="name@gmail.com"></div>
-      <div class="field" data-m="login join free reset"><label for="pw">الباسورد</label>
+      <div class="field" data-m="login join free reset" data-step="2"><label for="pw">الباسورد</label>
         <input class="input en" id="pw" type="password" autocomplete="current-password" placeholder="6 أحرف أو أكثر"></div>
       <div class="field" data-m="reset"><label for="pw2">أكد الباسورد</label>
         <input class="input en" id="pw2" type="password" autocomplete="new-password" placeholder="اكتبه مرة ثانية"></div>
-      <div class="field" data-m="join free"><label for="goal">ليش تتعلم إنكليزي؟ <span class="muted small">(اختياري)</span></label>
+      <div class="field" data-m="none"><label for="goal">ليش تتعلم إنكليزي؟ <span class="muted small">(اختياري)</span></label>
         <select class="input" id="goal"><option value="">اختار</option><option>للشغل</option><option>للدراسة</option><option>للسفر</option><option>أريد أحچي بثقة</option><option>غيرها</option></select></div>
-      <div class="field" data-m="join free" id="cityField"><label for="city">المحافظة</label>
+      <div class="field" data-m="join free" data-step="1" id="cityField"><label for="city">المحافظة</label>
         <select class="input" id="city"><option value="">اختار محافظتك</option><option>البصرة</option><option>بغداد</option><option>أربيل</option><option>الأنبار</option><option>بابل</option><option>حلبجة</option><option>دهوك</option><option>ديالى</option><option>ذي قار</option><option>السليمانية</option><option>صلاح الدين</option><option>القادسية</option><option>كربلاء</option><option>كركوك</option><option>المثنى</option><option>ميسان</option><option>النجف</option><option>نينوى</option><option>واسط</option></select></div>
-      <div class="field" data-m="join"><label for="pay">شلون تحب تدفع؟</label>
+      <div class="field" data-m="join" data-step="2"><label for="pay">شلون تحب تدفع؟</label>
         <select class="input" id="pay"><option value="">اختار</option><option value="code">عندي كود تفعيل</option><option value="cash">كاش للمندوب (يوصل لبابك)</option><option value="transfer">حوالة إلكترونية</option></select>
-        <p class="small pay-note" id="payNote" hidden></p></div>
-      <div class="field" id="codeField" hidden><label for="code">كود التفعيل</label>
+        <p class="small pay-note" id="payNote" hidden></p>
+        <p class="sales-line" id="joinSales" hidden></p></div>
+      <div class="field" id="codeField" data-step="2" hidden><label for="code">كود التفعيل</label>
         <input class="input en" id="code" autocapitalize="characters" autocomplete="one-time-code" placeholder="TA-XXXXX"></div>
       <div class="err small" id="loginErr" role="alert"></div>
       <button class="btn y" id="loginBtn">دخول</button>
+      <button type="button" class="su-back" id="suBack" hidden>→ رجوع</button>
       <div class="links small" id="loginLinks"></div>
     </form>
   </div>
@@ -559,6 +577,13 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
   const params = new URLSearchParams(location.search);
   const SOURCE = params.get('src') || params.get('utm_source') || (document.referrer ? new URL(document.referrer).hostname : '') || 'direct';
   const WA = window.SUPPORT_WA ? 'https://wa.me/' + window.SUPPORT_WA : null;
+  // "talk to a salesperson now": WhatsApp with a first line already written
+  const salesUrl = (name) => {
+    const base = (typeof data !== 'undefined' && data && data.sales) || WA;
+    if (!base) return null;
+    const msg = name ? `هلا، اسمي ${name}. أريد أشترك بكورس مصطفى صلاح وعندي سؤال.` : 'هلا، أريد أشترك بكورس مصطفى صلاح وعندي سؤال.';
+    return base + (base.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(msg);
+  };
   // new visitors sign up first; a device that already had an account opens on "log in"
   const PRE = params.has('preorder');
   // Meta Pixel events. Purchase carries the price the student sees (an offer price while one runs).
@@ -586,7 +611,9 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
   const inIraq = () => $('country').value === 'العراق';
   function geoPick() {
     const iq = inIraq(), dial = dialOf(), signup = mode === 'join' || mode === 'free';
-    $('cityField').hidden = !(signup && iq);
+    $('cityField').hidden = !(signup && iq && step === 1);
+    $('countryField').hidden = !(signup && step === 1 && (abroad || !iq));
+    $('suAbroad').hidden = !(signup && step === 1 && iq && !abroad);
     $('dial').hidden = iq || !dial; $('dial').textContent = '+' + dial;
     $('phone').placeholder = iq ? '07xx xxx xxxx' : dial ? 'رقمك بدون رمز البلد' : '+رمز البلد ثم الرقم';
     const cash = $('pay').querySelector('option[value="cash"]');     // the courier only delivers inside Iraq
@@ -595,6 +622,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
   $('country').onchange = () => { geoPick(); payPick(); };
   let mode = RESET ? 'reset' : (PRE || CODE_IN_LINK) ? 'join' : params.has('free') ? 'free'
     : (params.has('login') || store.get('has_account') ? 'login' : 'join');
+  let step = 1, abroad = false;                               // sign-up in two short steps; the country picker on request
   const MODES = {
     login: { t: 'سجّل دخول', s: 'أهلاً بيك مرة ثانية 👋 ادخل بإيميلك أو رقم موبايلك، والباسورد.', b: 'دخول',
       l: `<a href="#" data-go="join">ما عندك حساب؟ سوّي حساب</a><a href="#" data-go="forgot">نسيت الباسورد؟</a>` },
@@ -617,24 +645,43 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     $('email').inputMode = either ? 'text' : 'email';
     $('email').placeholder = either ? 'name@gmail.com أو 07xx xxx xxxx' : 'name@gmail.com';
     $('loginLinks').innerHTML = M.l; $('loginErr').textContent = '';
-    document.querySelectorAll('#loginForm [data-m]').forEach(f => {
-      const ms = f.dataset.m.split(' ');
-      f.hidden = !ms.includes(m);
-    });
-    if (typeof geoPick === 'function') geoPick();
-    if (typeof payPick === 'function') payPick();
+    step = 1;
+    applyStep();
     $('pw').autocomplete = m === 'login' ? 'current-password' : 'new-password';
     $('pw').placeholder = m === 'reset' ? 'الباسورد الجديد: 6 أحرف أو أكثر' : '6 أحرف أو أكثر';
     $('pw2').value = '';
     $('loginLinks').querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); setMode(a.dataset.go); });
   }
+  // which fields show: the mode's, and on sign-up only the current step's (1: who you are, 2: email and password)
+  function applyStep() {
+    const signup = mode === 'join' || mode === 'free';
+    document.querySelectorAll('#loginForm [data-m]').forEach(f => {
+      const ms = f.dataset.m.split(' ');
+      f.hidden = !ms.includes(mode) || (signup && f.dataset.step && +f.dataset.step !== step);
+    });
+    $('suSteps').hidden = !signup;
+    $('suBar').classList.toggle('s2', step === 2);
+    $('suStepTxt').textContent = step === 1 ? 'خطوة 1 من 2' : 'آخر خطوة';
+    $('suGets').hidden = !(mode === 'free' && step === 1);
+    $('suBack').hidden = !(signup && step === 2);
+    $('loginSub').textContent = signup && step === 2 ? 'الإيميل والباسورد حتى تدخل لحسابك من موبايلك أو لابتوبك.' : MODES[mode].s;
+    if (typeof geoPick === 'function') geoPick();
+    if (typeof payPick === 'function') payPick();
+    if (signup && step === 1) $('loginBtn').textContent = 'التالي ←';
+    else if (mode === 'free') $('loginBtn').textContent = MODES.free.b;
+  }
+  $('suBack').onclick = () => { step = 1; $('loginErr').textContent = ''; applyStep(); $('name').focus(); };
+  $('suAbroad').onclick = () => { abroad = true; applyStep(); $('country').focus(); };
   setMode(mode);
 
   // the payment choice on the sign-up page
   function payPick() {
     const c = mode === 'join' ? $('pay').value : '';
-    $('codeField').hidden = c !== 'code';
-    if (mode !== 'join') return;
+    $('codeField').hidden = c !== 'code' || step !== 2;
+    const su = salesUrl();
+    $('joinSales').hidden = mode !== 'join' || !su;
+    if (su) $('joinSales').innerHTML = `💬 عندك سؤال قبل لا تشترك؟ <a href="${su}" target="_blank" rel="noopener">كلّم موظف المبيعات هسه</a>`;
+    if (mode !== 'join' || step !== 2) return;
     $('loginBtn').textContent = { online: 'ادفع هسه وابدي الكورس ←', code: 'سوّي الحساب وابدي الكورس', cash: 'احجز مقعدي', transfer: 'احجز مقعدي' }[c] || 'سوّي حسابك';
     const price = payInfo ? `<b class="num">${fmtN(payInfo.price)} د.ع</b>${payInfo.regular ? ` <s class="muted num">${fmtN(payInfo.regular)}</s>` : ''} · ` : '';
     const note = {
@@ -690,9 +737,12 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     const fail = (msg, id) => { err.textContent = msg; if (id) $(id).focus(); };
     if (mode === 'forgot' || mode === 'reset') return forgotOrReset(err, v, fail);
     if (mode !== 'login') {
+      if (step === 2 && (!v('name') || !phoneValue())) { step = 1; applyStep(); }
       if (!v('name')) return fail('اكتب اسمك.', 'name');
       if (!phoneValue()) return fail(inIraq() ? 'اكتب رقم موبايلك العراقي الصحيح: 11 رقم يبدي بـ 07، مثل 0770 123 4567'
         : dialOf() ? 'اكتب رقم موبايلك الصحيح، بدون رمز البلد.' : 'اكتب رقمك كامل ويا رمز البلد، يبدي بـ + مثل +965 5012 3456', 'phone');
+      if (inIraq() && !v('city')) return fail('اختار محافظتك.', 'city');
+      if (step === 1) { step = 2; applyStep(); $('email').focus(); return; }
     }
     const emailOk = /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v('email'));
     if (mode === 'login' ? !(emailOk || iraqiMobile(v('email')) || intlNumber(v('email'))) : !emailOk)
@@ -724,7 +774,11 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
       }
       if (mode !== 'login') px(pay === 'cash' || pay === 'transfer' ? 'Lead' : pay === 'code' ? 'Purchase' : 'CompleteRegistration');
       await load(true);
-    } catch (x) { err.textContent = x.message; }
+    } catch (x) {
+      // a problem with the name, phone or province: back to step 1 with the message
+      if (mode !== 'login' && x.data && ['name', 'phone', 'city', 'country'].includes(x.data.error)) { step = 1; applyStep(); }
+      err.textContent = x.message;
+    }
     finally { btn.disabled = false; }
   };
   async function forgotOrReset(err, v, fail) {
@@ -818,7 +872,9 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
       ${co.ends ? `<p class="small" style="margin:0;font-weight:700">⏳ العرض ينتهي ${new Date(co.ends).toLocaleString('ar-IQ-u-nu-latn', { timeZone: 'Asia/Baghdad', weekday: 'long', hour: 'numeric', minute: '2-digit' })}</p>` : ''}
       <button type="button" class="btn y pay-go">${open ? 'كمّل الدفع ←' : 'ادفع أونلاين وابدي هسه ←'}</button>
       <p class="muted small">الدفع بصفحة Wayl الآمنة، بالبطاقة أو المحفظة الإلكترونية. أول ما تكمّل الدفع ينفتحلك الكورس كامل.</p>
-      <div class="err small pay-err" style="min-height:0"></div></div>`;
+      <div class="err small pay-err" style="min-height:0"></div>
+      ${salesUrl(data && data.name) ? `<a class="btn ghost sales-go" href="${salesUrl(data && data.name)}" target="_blank" rel="noopener">💬 كلّم موظف المبيعات هسه</a>
+      <p class="muted small" style="margin:0;text-align:center">عندك سؤال، أو تريد تدفع كاش أو بحوالة؟ نرد عليك على واتساب.</p>` : ''}</div>`;
   }
   async function payNow(btn, errBox) {
     btn.disabled = true; const was = btn.textContent; btn.textContent = 'جاري فتح صفحة الدفع…'; errBox.textContent = '';
@@ -842,7 +898,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     $('preDone').hidden = !d.preorder;
     if (d.preorder) {
       $('preDone').innerHTML = `<b class="pre-ok-t">🎉 تم حجز مقعدك بنجاح!</b>
-        <p>مقعدك محجوز بسعر الإطلاق. راح نتواصل وياك على واتساب بأسرع وقت حتى نثبّت حجزك.</p>
+        <p>وصلنا طلبك. راح نتواصل وياك على واتساب بأسرع وقت حتى نكمّل اشتراكك.</p>
         ${co ? `<p>أو ادفع هسه أونلاين وابدي فوراً:</p>${payBlock(co)}` : ''}
         <p class="pre-ok-go">ولحد ذاك الوقت، ابدي بدرسك المجاني 👇</p>`;
       if (co) wirePay($('preDone'));
@@ -855,8 +911,8 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
         <button type="button" class="btn" id="preGo">احجز</button></div><div class="err small" id="preErr" style="min-height:0"></div></details>`;
       wirePay(box);
     } else {
-    box.innerHTML = `<h3>عجبك؟ احجز مقعدك</h3>
-      <p class="muted">بسعر الإطلاق، وبدون دفع هسة. نتواصل وياك على واتساب حتى نثبّت حجزك.</p>
+    box.innerHTML = `<h3>عجبك؟ اشترك بالكورس كامل</h3>
+      <p class="muted">اختار شلون تدفع، ونتواصل وياك على واتساب حتى نكمّل اشتراكك.</p>
       <div class="row"><select class="input" id="prePay" style="flex:1;min-width:0"><option value="">شلون تحب تدفع؟</option><option>كاش ويا المندوب</option><option>حوالة إلكترونية</option></select>
       <button type="button" class="btn y" id="preGo">احجز</button></div><div class="err small" id="preErr" style="min-height:0"></div>`;
     }
@@ -879,7 +935,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     renderFeedbackNote();
     clearInterval(tick);
     navOn(false);
-    if (d.trial) { $('freeView').before($('accentBox')); renderAccent(); return renderFree(); }
+    if (d.trial) { $('accentBox').hidden = true; return renderFree(); }   // free lesson: straight to the lesson
     $('resume').after($('accentBox'));                    // paid: the voices question sits under today's card
     const today = d.days[d.days.length - 1];
     const ch = d.chapters[String(today.chapter || 1)];
