@@ -443,6 +443,8 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
       <div class="field" data-m="join free" data-step="1"><label for="phone">رقم الموبايل</label>
         <div class="phone-in"><span class="dial en" id="dial" hidden></span><input class="input en" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xx xxx xxxx" maxlength="20"></div>
         <button type="button" class="su-abroad" id="suAbroad" hidden>مو بالعراق؟ اختار بلدك</button></div>
+      <div class="field" data-m="join free" data-step="1" id="cityField"><label for="city">المحافظة</label>
+        <select class="input" id="city"><option value="">اختار محافظتك</option><option>البصرة</option><option>بغداد</option><option>أربيل</option><option>الأنبار</option><option>بابل</option><option>حلبجة</option><option>دهوك</option><option>ديالى</option><option>ذي قار</option><option>السليمانية</option><option>صلاح الدين</option><option>القادسية</option><option>كربلاء</option><option>كركوك</option><option>المثنى</option><option>ميسان</option><option>النجف</option><option>نينوى</option><option>واسط</option></select></div>
       <div class="field" data-m="login join free forgot" data-step="2"><label for="email" id="emailLabel">الإيميل</label>
         <input class="input en" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="name@gmail.com"></div>
       <div class="field" data-m="login join free reset" data-step="2"><label for="pw">الباسورد</label>
@@ -451,8 +453,6 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
         <input class="input en" id="pw2" type="password" autocomplete="new-password" placeholder="اكتبه مرة ثانية"></div>
       <div class="field" data-m="none"><label for="goal">ليش تتعلم إنكليزي؟ <span class="muted small">(اختياري)</span></label>
         <select class="input" id="goal"><option value="">اختار</option><option>للشغل</option><option>للدراسة</option><option>للسفر</option><option>أريد أحچي بثقة</option><option>غيرها</option></select></div>
-      <div class="field" data-m="join free" data-step="1" id="cityField"><label for="city">المحافظة</label>
-        <select class="input" id="city"><option value="">اختار محافظتك</option><option>البصرة</option><option>بغداد</option><option>أربيل</option><option>الأنبار</option><option>بابل</option><option>حلبجة</option><option>دهوك</option><option>ديالى</option><option>ذي قار</option><option>السليمانية</option><option>صلاح الدين</option><option>القادسية</option><option>كربلاء</option><option>كركوك</option><option>المثنى</option><option>ميسان</option><option>النجف</option><option>نينوى</option><option>واسط</option></select></div>
       <div class="field" data-m="join" data-step="2"><label for="pay">شلون تحب تدفع؟</label>
         <select class="input" id="pay"><option value="">اختار</option><option value="code">عندي كود تفعيل</option><option value="cash">كاش للمندوب (يوصل لبابك)</option><option value="transfer">حوالة إلكترونية</option></select>
         <p class="small pay-note" id="payNote" hidden></p>
@@ -585,7 +585,8 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     return base + (base.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(msg);
   };
   // new visitors sign up first; a device that already had an account opens on "log in"
-  const PRE = params.has('preorder');
+  // ?join=1 is the landing page's buy button (?preorder from old links does the same): straight to the pay sign-up
+  const PRE = params.has('preorder') || params.has('join');
   // Meta Pixel events. Purchase carries the price the student sees (an offer price while one runs).
   function px(ev) {
     try {
@@ -610,10 +611,10 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
   const dialOf = () => (COUNTRY.find(c => c[0] === $('country').value) || COUNTRY[0])[1];
   const inIraq = () => $('country').value === 'العراق';
   function geoPick() {
-    const iq = inIraq(), dial = dialOf(), signup = mode === 'join' || mode === 'free';
-    $('cityField').hidden = !(signup && iq && step === 1);
-    $('countryField').hidden = !(signup && step === 1 && (abroad || !iq));
-    $('suAbroad').hidden = !(signup && step === 1 && iq && !abroad);
+    const iq = inIraq(), dial = dialOf(), signup = mode === 'join' || mode === 'free', s1 = mode === 'join' || step === 1;
+    $('cityField').hidden = !(signup && iq && s1);
+    $('countryField').hidden = !(signup && s1 && (abroad || !iq));
+    $('suAbroad').hidden = !(signup && s1 && iq && !abroad);
     $('dial').hidden = iq || !dial; $('dial').textContent = '+' + dial;
     $('phone').placeholder = iq ? '07xx xxx xxxx' : dial ? 'رقمك بدون رمز البلد' : '+رمز البلد ثم الرقم';
     const cash = $('pay').querySelector('option[value="cash"]');     // the courier only delivers inside Iraq
@@ -630,7 +631,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
       l: `<a href="#" data-go="login">رجوع لتسجيل الدخول</a>${WA ? `<a href="${WA}" target="_blank" rel="noopener">ما وصلك شي؟ راسلنا على واتساب</a>` : ''}` },
     reset: { t: 'باسورد جديد 🔑', s: 'اكتب باسورد جديد لحسابك، وبعدها تدخل مباشرة.', b: 'احفظ وادخل',
       l: `<a href="#" data-go="forgot">الرابط ما يشتغل؟ اطلب رابط جديد</a>` },
-    join: { t: 'اشترك بالكورس 🎟️', s: 'سوّي حسابك واختار شلون تدفع. بعدها تدخل بإيميلك والباسورد من موبايلك ولابتوبك.', b: 'سوّي حسابك',
+    join: { t: 'اشترك بالكورس 🎟️', s: 'عبّي معلوماتك وادفع، وينفتحلك الكورس كامل فوراً.', b: 'سوّي حسابك',
       l: `<span>عندك حساب؟ <a href="#" data-go="login">سجّل دخول</a></span><span>مو متأكد بعد؟ <a href="#" data-go="free">جرّب الدرس الأول مجاناً</a></span>` },
     free: { t: 'درسك الأول مجاناً 🎁', s: 'سوّي حسابك، وشوف المقدمة والمحاضرة الأولى، وجرّب واجب المحاكاة.', b: 'ابدي الدرس المجاني',
       l: `<span>عندك حساب؟ <a href="#" data-go="login">سجّل دخول</a></span><span>تريد الكورس كامل؟ <a href="#" data-go="join">اشترك</a></span>` },
@@ -652,9 +653,10 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
     $('pw2').value = '';
     $('loginLinks').querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); setMode(a.dataset.go); });
   }
-  // which fields show: the mode's, and on sign-up only the current step's (1: who you are, 2: email and password)
+  // which fields show: the mode's. The free sign-up comes in two short steps (1: who you are, 2: email and password);
+  // buying ("join") is one screen, so paying is one form and then Wayl.
   function applyStep() {
-    const signup = mode === 'join' || mode === 'free';
+    const signup = mode === 'free';
     document.querySelectorAll('#loginForm [data-m]').forEach(f => {
       const ms = f.dataset.m.split(' ');
       f.hidden = !ms.includes(mode) || (signup && f.dataset.step && +f.dataset.step !== step);
@@ -677,11 +679,11 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
   // the payment choice on the sign-up page
   function payPick() {
     const c = mode === 'join' ? $('pay').value : '';
-    $('codeField').hidden = c !== 'code' || step !== 2;
+    $('codeField').hidden = c !== 'code';
     const su = salesUrl();
     $('joinSales').hidden = mode !== 'join' || !su;
     if (su) $('joinSales').innerHTML = `💬 عندك سؤال قبل لا تشترك؟ <a href="${su}" target="_blank" rel="noopener">كلّم موظف المبيعات هسه</a>`;
-    if (mode !== 'join' || step !== 2) return;
+    if (mode !== 'join') return;
     $('loginBtn').textContent = { online: 'ادفع هسه وابدي الكورس ←', code: 'سوّي الحساب وابدي الكورس', cash: 'احجز مقعدي', transfer: 'احجز مقعدي' }[c] || 'سوّي حسابك';
     const price = payInfo ? `<b class="num">${fmtN(payInfo.price)} د.ع</b>${payInfo.regular ? ` <s class="muted num">${fmtN(payInfo.regular)}</s>` : ''} · ` : '';
     const note = {
@@ -742,7 +744,7 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
       if (!phoneValue()) return fail(inIraq() ? 'اكتب رقم موبايلك العراقي الصحيح: 11 رقم يبدي بـ 07، مثل 0770 123 4567'
         : dialOf() ? 'اكتب رقم موبايلك الصحيح، بدون رمز البلد.' : 'اكتب رقمك كامل ويا رمز البلد، يبدي بـ + مثل +965 5012 3456', 'phone');
       if (inIraq() && !v('city')) return fail('اختار محافظتك.', 'city');
-      if (step === 1) { step = 2; applyStep(); $('email').focus(); return; }
+      if (mode === 'free' && step === 1) { step = 2; applyStep(); $('email').focus(); return; }
     }
     const emailOk = /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v('email'));
     if (mode === 'login' ? !(emailOk || iraqiMobile(v('email')) || intlNumber(v('email'))) : !emailOk)
@@ -776,7 +778,8 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
       await load(true);
     } catch (x) {
       // a problem with the name, phone or province: back to step 1 with the message
-      if (mode !== 'login' && x.data && ['name', 'phone', 'city', 'country'].includes(x.data.error)) { step = 1; applyStep(); }
+      if (mode === 'free' && x.data && ['name', 'phone', 'city', 'country'].includes(x.data.error)) { step = 1; applyStep(); }
+      if (x.data && $(x.data.error === 'password' ? 'pw' : x.data.error)) $(x.data.error === 'password' ? 'pw' : x.data.error).focus();
       err.textContent = x.message;
     }
     finally { btn.disabled = false; }
@@ -831,7 +834,14 @@ body.has-nav #vApp > main > .inner > .logout-link{display:none}
       toast(x.message); return;
     }
     render(first);
+    // already has a free account and came from a buy button: open the payment page straight away (once)
+    if (first && PRE && !buyDone && data.trial && data.checkout && data.checkout.enabled) {
+      buyDone = true;
+      const b = document.querySelector('#freeView .pay-go');
+      if (b) b.click();
+    }
   }
+  let buyDone = false;
 
   const chap = n => (data.chapters[String(n)] || {});
   // every homework of a day: its own (imitation / review / challenge) + the Daily English clip
